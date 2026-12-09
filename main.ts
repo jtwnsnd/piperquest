@@ -1,6 +1,6 @@
 // =========================================================
 //  PIPER QUEST: ECHOES
-//  Left/Right: move   A: jump   B: laser   DOWN: use terminals
+//  Left/Right: move   hold A: jetpack   B: laser   DOWN: use terminals
 //  MENU: pause menu
 //
 //  The survey ship Lumen is wrecked. Its core is scattered across
@@ -27,7 +27,13 @@ namespace SpriteKind {
 
 // ---------- Try changing these! ----------
 let GRAVITY = 400
-let JUMP_SPEED = 245
+// Jetpack: how fast Piper rises, how big the tank is,
+// how fast it empties while flying, and how fast it refills on the ground
+let JET_SPEED = 90
+let JET_FUEL = 100
+let JET_BURN = 7
+let JET_REFILL = 20
+let BOUNCE_SPEED = 220
 let RUN_SPEED = 75
 let LASER_SPEED = 170
 let ECHO_SPEED = 25
@@ -83,6 +89,10 @@ let bossSpots: tiles.Location[] = []
 let hero: Sprite = null
 let kit: Sprite = null
 let keyIcon: Sprite = null
+let jetFlame: Sprite = null
+let fuelGauge: Sprite = null
+let fuel = 100
+let thrusting = false
 let portal: Sprite = null
 let boss: Sprite = null
 let ECHO_LINES = ["Inferior.", "Unworthy.", "Insufficient.", "Obsolete.", "Your ship is already dead.", "Resistance is noise.", "You will fail.", "Submit.", "Irrelevant."]
@@ -230,8 +240,12 @@ function freezePlay () {
         walker.vx = 0
     }
     for (let drone of sprites.allOfKind(SpriteKind.Drone)) {
+        drone.follow(hero, 0)
         drone.vx = 0
+        drone.vy = 0
     }
+    thrusting = false
+    jetFlame.setFlag(SpriteFlag.Invisible, true)
     if (bossAlive) {
         boss.follow(hero, 0)
         bossVX = boss.vx
@@ -248,6 +262,11 @@ function resumePlay () {
             walker2.vx = echoSpeed
         } else {
             walker2.vx = 0 - echoSpeed
+        }
+    }
+    if (mode == "battle") {
+        for (let drone5 of sprites.allOfKind(SpriteKind.Drone)) {
+            drone5.follow(hero, echoSpeed)
         }
     }
     if (bossAlive) {
@@ -267,6 +286,8 @@ function hideCrew () {
     hero.setFlag(SpriteFlag.Invisible, true)
     kit.setFlag(SpriteFlag.Invisible, true)
     keyIcon.setFlag(SpriteFlag.Invisible, true)
+    jetFlame.setFlag(SpriteFlag.Invisible, true)
+    fuelGauge.setFlag(SpriteFlag.Invisible, true)
     controller.moveSprite(hero, 0, 0)
     hero.ay = 0
     hero.setVelocity(0, 0)
@@ -275,7 +296,9 @@ function hideCrew () {
 function showCrew () {
     hero.setFlag(SpriteFlag.Invisible, false)
     kit.setFlag(SpriteFlag.Invisible, false)
+    fuelGauge.setFlag(SpriteFlag.Invisible, false)
     controller.moveSprite(hero, RUN_SPEED, 0)
+    fuel = JET_FUEL
 }
 
 // =========================================================
@@ -313,7 +336,7 @@ function startStory (world: number) {
 function levelIntro () {
     if (level == 1) {
         game.splash("WORLD 1", "THE GREEN MOON")
-        kitSays("Controls check. A jumps. B fires. DOWN uses terminals. MENU pauses. Try not to shoot me.")
+        kitSays("Controls check. Hold A to fly. The jetpack refills when you land. B fires. DOWN uses terminals. MENU pauses. Try not to shoot me.")
         kitSays("Every shard we recover brings a ship system back online. Find them all and the gate opens.")
     } else if (level == 2) {
         game.splash("WORLD 2", "THE CRYSTAL CAVES")
@@ -324,7 +347,7 @@ function levelIntro () {
         kitSays("Fun fact: I was rated 'defective, excessive personality'. They kept me anyway. Best decision they ever made.")
     } else if (level == 4) {
         game.splash("WORLD 4", "THE UNDERTOW")
-        kitSays("Gravity pads. Step on one and the ceiling becomes the floor. A still jumps, away from whatever you're standing on.")
+        kitSays("Gravity pads. Step on one and the ceiling becomes the floor. The jetpack always pushes you away from whatever you're standing on.")
     } else if (level == 5) {
         game.splash("WORLD 5", "THE MOTHERSHIP")
         hushSays("You persist. Persistence is a malfunction.")
@@ -551,16 +574,51 @@ function placeThings () {
 // =========================================================
 //  PIPER
 // =========================================================
-controller.A.onEvent(ControllerButtonEvent.Pressed, function () {
-    if (playing && onGround()) {
-        // jump away from whatever Piper is standing on
-        if (gravityUp) {
-            hero.vy = JUMP_SPEED
-        } else {
-            hero.vy = 0 - JUMP_SPEED
-        }
+// The jetpack: hold A to fly. It burns fuel while flying
+// and refills when Piper is standing on something.
+game.onUpdateInterval(50, function () {
+    if (playing) {
+        updateJetpack()
     }
 })
+
+function updateJetpack () {
+    thrusting = false
+    if (controller.A.isPressed() && fuel > 0) {
+        thrusting = true
+        fuel = Math.max(0, fuel - JET_BURN)
+        // push away from whatever Piper is standing on
+        if (gravityUp) {
+            hero.vy = JET_SPEED
+        } else {
+            hero.vy = 0 - JET_SPEED
+        }
+    } else if (onGround()) {
+        fuel = Math.min(JET_FUEL, fuel + JET_REFILL)
+    }
+    jetFlame.setFlag(SpriteFlag.Invisible, !(thrusting))
+    if (thrusting) {
+        if (gravityUp) {
+            if (game.runtime() % 200 < 100) {
+                jetFlame.setImage(assets.image`jetFlame1U`)
+            } else {
+                jetFlame.setImage(assets.image`jetFlame2U`)
+            }
+        } else {
+            if (game.runtime() % 200 < 100) {
+                jetFlame.setImage(assets.image`jetFlame1`)
+            } else {
+                jetFlame.setImage(assets.image`jetFlame2`)
+            }
+        }
+    }
+    fuelGauge.setImage(fuelImage(Math.round(fuel * 10 / JET_FUEL)))
+}
+
+function fuelImage (level: number): Image {
+    let pictures2 = [assets.image`fuel0`, assets.image`fuel1`, assets.image`fuel2`, assets.image`fuel3`, assets.image`fuel4`, assets.image`fuel5`, assets.image`fuel6`, assets.image`fuel7`, assets.image`fuel8`, assets.image`fuel9`, assets.image`fuel10`]
+    return pictures2[level]
+}
 
 controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
     if (playing) {
@@ -632,6 +690,17 @@ function updateHero () {
     }
     kit.x += (kitX - kit.x) / 8
     kit.y += (kitY - kit.y) / 8
+    // the jetpack flame sits under the pack on Piper's back
+    if (facingRight) {
+        jetFlame.x = hero.x - 5
+    } else {
+        jetFlame.x = hero.x + 5
+    }
+    if (gravityUp) {
+        jetFlame.y = hero.y - 5
+    } else {
+        jetFlame.y = hero.y + 5
+    }
     updateHeroLook()
 }
 
@@ -730,11 +799,11 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Beacon, function (sprite, otherS
 
 // Hazards bounce Piper away from them
 scene.onOverlapTile(SpriteKind.Player, assets.tile`hazard`, function (sprite, location) {
-    hero.vy = 0 - JUMP_SPEED
+    hero.vy = 0 - BOUNCE_SPEED
     hurtHero()
 })
 scene.onOverlapTile(SpriteKind.Player, assets.tile`hazardTop`, function (sprite, location) {
-    hero.vy = JUMP_SPEED
+    hero.vy = BOUNCE_SPEED
     hurtHero()
 })
 
@@ -985,6 +1054,11 @@ function spawnDrone (spot: tiles.Location) {
     let drone2 = sprites.create(assets.image`drone1`, SpriteKind.Drone)
     animation.runImageAnimation(drone2, [assets.image`drone1`, assets.image`drone2`], 200, true)
     tiles.placeOnTile(drone2, spot)
+    if (mode == "battle") {
+        // in Battle Royale, drones glide straight at Piper, even through walls
+        drone2.setFlag(SpriteFlag.GhostThroughWalls, true)
+        drone2.follow(hero, echoSpeed)
+    }
 }
 
 // Lasers destroy Echoes
@@ -1027,12 +1101,14 @@ function bounceHero () {
     }
 }
 
-// Walkers turn around at walls...
+// In the story, walkers turn around at walls...
 scene.onHitWall(SpriteKind.Enemy, function (sprite, location) {
-    if (sprite.isHittingTile(CollisionDirection.Left)) {
-        sprite.vx = echoSpeed
-    } else if (sprite.isHittingTile(CollisionDirection.Right)) {
-        sprite.vx = 0 - echoSpeed
+    if (mode == "story") {
+        if (sprite.isHittingTile(CollisionDirection.Left)) {
+            sprite.vx = echoSpeed
+        } else if (sprite.isHittingTile(CollisionDirection.Right)) {
+            sprite.vx = 0 - echoSpeed
+        }
     }
 })
 
@@ -1049,27 +1125,49 @@ game.onUpdateInterval(100, function () {
 function moveEchoes () {
     // ...and at the edge of a drop
     for (let walker4 of sprites.allOfKind(SpriteKind.Enemy)) {
-        let ahead = walker4.tilemapLocation().getNeighboringLocation(CollisionDirection.Right)
-        if (walker4.vx < 0) {
-            ahead = walker4.tilemapLocation().getNeighboringLocation(CollisionDirection.Left)
-        }
-        if (walker4.isHittingTile(CollisionDirection.Bottom) && !(tiles.tileAtLocationIsWall(ahead.getNeighboringLocation(CollisionDirection.Bottom)))) {
-            walker4.vx = 0 - walker4.vx
+        if (mode == "battle") {
+            chaseHero(walker4)
+        } else {
+            let ahead = walker4.tilemapLocation().getNeighboringLocation(CollisionDirection.Right)
+            if (walker4.vx < 0) {
+                ahead = walker4.tilemapLocation().getNeighboringLocation(CollisionDirection.Left)
+            }
+            if (walker4.isHittingTile(CollisionDirection.Bottom) && !(tiles.tileAtLocationIsWall(ahead.getNeighboringLocation(CollisionDirection.Bottom)))) {
+                walker4.vx = 0 - walker4.vx
+            }
         }
         if (Math.percentChance(2) && Math.abs(walker4.x - hero.x) < 70) {
             walker4.sayText(ECHO_LINES._pickRandom(), 1200, false)
         }
     }
-    // Drones drift toward Piper when she is close
-    for (let drone3 of sprites.allOfKind(SpriteKind.Drone)) {
-        if (Math.abs(drone3.x - hero.x) > 100) {
-            drone3.vx = 0
-        } else if (drone3.x < hero.x - 4) {
-            drone3.vx = echoSpeed
-        } else if (drone3.x > hero.x + 4) {
-            drone3.vx = 0 - echoSpeed
-        } else {
-            drone3.vx = 0
+    // In the story, drones drift toward Piper when she is close
+    if (mode == "story") {
+        for (let drone3 of sprites.allOfKind(SpriteKind.Drone)) {
+            if (Math.abs(drone3.x - hero.x) > 100) {
+                drone3.vx = 0
+            } else if (drone3.x < hero.x - 4) {
+                drone3.vx = echoSpeed
+            } else if (drone3.x > hero.x + 4) {
+                drone3.vx = 0 - echoSpeed
+            } else {
+                drone3.vx = 0
+            }
+        }
+    }
+}
+
+// Battle Royale walkers run at Piper, and hop up after her
+function chaseHero (walker5: Sprite) {
+    if (walker5.x < hero.x - 6) {
+        walker5.vx = echoSpeed
+    } else if (walker5.x > hero.x + 6) {
+        walker5.vx = 0 - echoSpeed
+    } else {
+        walker5.vx = 0
+    }
+    if (walker5.isHittingTile(CollisionDirection.Bottom) && Math.percentChance(10)) {
+        if (hero.y < walker5.y - 24 || walker5.isHittingTile(CollisionDirection.Left) || walker5.isHittingTile(CollisionDirection.Right)) {
+            walker5.vy = -220
         }
     }
 }
@@ -1333,7 +1431,14 @@ animation.runImageAnimation(kit, [assets.image`kit1`, assets.image`kit1`, assets
 keyIcon = sprites.create(assets.image`keycard`, SpriteKind.Helper)
 keyIcon.setFlag(SpriteFlag.RelativeToCamera, true)
 keyIcon.setFlag(SpriteFlag.Ghost, true)
-keyIcon.setPosition(80, 8)
+keyIcon.setPosition(102, 5)
+jetFlame = sprites.create(assets.image`jetFlame1`, SpriteKind.Helper)
+jetFlame.setFlag(SpriteFlag.Ghost, true)
+jetFlame.z = -1
+fuelGauge = sprites.create(assets.image`fuel10`, SpriteKind.Helper)
+fuelGauge.setFlag(SpriteFlag.RelativeToCamera, true)
+fuelGauge.setFlag(SpriteFlag.Ghost, true)
+fuelGauge.setPosition(80, 5)
 hideCrew()
 loadProgress()
 tiles.setCurrentTilemap(tilemap`menu`)

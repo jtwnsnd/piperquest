@@ -7,11 +7,11 @@ namespace myImages {
 . . . . . . . . . . . . . . . .
 . . . . . f f f f f f . . . . .
 . . . . f 1 1 1 1 1 b f . . . .
-. . . . f 1 f f f f f f . . . .
-. . . . f 1 f 9 9 9 1 f . . . .
-. . . . f 1 f 9 9 9 9 f . . . .
-. . . . f b f 8 8 9 9 f . . . .
-. . . . f b b f f f f f . . . .
+. . f f f 1 f f f f f f . . . .
+. . f b f 1 f 9 9 9 1 f . . . .
+. . f b f 1 f 9 9 9 9 f . . . .
+. . f b f b f 8 8 9 9 f . . . .
+. . f 4 f b b f f f f f . . . .
 . . 3 3 3 f 1 1 1 1 b f . . . .
 . 3 3 . f 1 1 1 1 1 1 f c c c 9
 . . 3 . f 1 1 3 1 1 b f . . . .
@@ -25,11 +25,11 @@ namespace myImages {
 . . . . . . . . . . . . . . . .
 . . . . . f f f f f f . . . . .
 . . . . f 1 1 1 1 1 b f . . . .
-. . . . f 1 f f f f f f . . . .
-. . . . f 1 f 9 9 9 1 f . . . .
-. . . . f 1 f 9 9 9 9 f . . . .
-. . . . f b f 8 8 9 9 f . . . .
-. . . . f b b f f f f f . . . .
+. . f f f 1 f f f f f f . . . .
+. . f b f 1 f 9 9 9 1 f . . . .
+. . f b f 1 f 9 9 9 9 f . . . .
+. . f b f b f 8 8 9 9 f . . . .
+. . f 4 f b b f f f f f . . . .
 . . 3 3 3 f 1 1 1 1 b f . . . .
 . 3 3 . f 1 1 1 1 1 1 f c c c 9
 . . 3 . f 1 1 3 1 1 b f . . . .
@@ -43,11 +43,11 @@ namespace myImages {
 . . . . . . . . . . . . . . . .
 . . . . . f f f f f f . . . . .
 . . . . f 1 1 1 1 1 b f . . . .
-. . . . f 1 f f f f f f . . . .
-. . . . f 1 f 9 9 9 1 f . . . .
-. . . . f 1 f 9 9 9 9 f . . . .
-. . . . f b f 8 8 9 9 f . . . .
-. . . . f b b f f f f f . . . .
+. . f f f 1 f f f f f f . . . .
+. . f b f 1 f 9 9 9 1 f . . . .
+. . f b f 1 f 9 9 9 9 f . . . .
+. . f b f b f 8 8 9 9 f . . . .
+. . f 4 f b b f f f f f . . . .
 . . 3 3 3 f 1 1 1 1 b f . . . .
 . 3 3 . f 1 1 1 1 1 1 f c c c 9
 . . 3 . f 1 1 3 1 1 b f . . . .
@@ -61,11 +61,11 @@ namespace myImages {
 . . . . . . . . . . . . . . . .
 . . . . . f f f f f f . . . . .
 . . . . f 1 1 1 1 1 b f . . . .
-. . . . f 1 f f f f f f . . . .
-. . . . f 1 f 9 9 9 1 f . . . .
-. . . . f 1 f 9 9 9 9 f . . . .
-. . . . f b f 8 8 9 9 f . . . .
-. . . . f b b f f f f f . . . .
+. . f f f 1 f f f f f f . . . .
+. . f b f 1 f 9 9 9 1 f . . . .
+. . f b f 1 f 9 9 9 9 f . . . .
+. . f b f b f 8 8 9 9 f . . . .
+. . f 4 f b b f f f f f . . . .
 . . 3 3 3 f 1 1 1 1 b f . . . .
 . 3 3 . f 1 1 1 1 1 1 f c c c 9
 . . 3 . f 1 1 3 1 1 b f . . . .
@@ -303,11 +303,11 @@ f b b b b b b f
 . . . . . . . . . . . . . . . .
 . . . . . f f f f f f . . . . .
 . . . . f b 1 1 1 1 1 f . . . .
-. . . . f f f f f f 1 f . . . .
-. . . . f 1 9 9 9 f 1 f . . . .
-. . . . f 9 9 9 9 f 1 f . . . .
-. . . . f 9 9 8 8 f b f . . . .
-. . . . f f f f f b b f . . . .
+. . . . f f f f f f 1 f f f . .
+. . . . f 1 9 9 9 f 1 f b f . .
+. . . . f 9 9 9 9 f 1 f b f . .
+. . . . f 9 9 8 8 f b f b f . .
+. . . . f f f f f b b f 4 f . .
 . . . . f b 1 1 1 1 f 3 3 3 . .
 9 c c c f 1 1 1 1 1 1 f . 3 3 .
 . . . . f b 1 1 3 1 1 f . 3 . .
@@ -321,11 +321,11 @@ f b b b b b b f
 . . . . . . . . . . . . . . . .
 . . . . . f f f f f f . . . . .
 . . . . f b 1 1 1 1 1 f . . . .
-. . . . f f f f f f 1 f . . . .
-. . . . f 1 9 9 9 f 1 f . . . .
-. . . . f 9 9 9 9 f 1 f . . . .
-. . . . f 9 9 8 8 f b f . . . .
-. . . . f f f f f b b f . . . .
+. . . . f f f f f f 1 f f f . .
+. . . . f 1 9 9 9 f 1 f b f . .
+. . . . f 9 9 9 9 f 1 f b f . .
+. . . . f 9 9 8 8 f b f b f . .
+. . . . f f f f f b b f 4 f . .
 . . . . f b 1 1 1 1 f 3 3 3 . .
 9 c c c f 1 1 1 1 1 1 f . 3 3 .
 . . . . f b 1 1 3 1 1 f . 3 . .
@@ -339,11 +339,11 @@ f b b b b b b f
 . . . . . . . . . . . . . . . .
 . . . . . f f f f f f . . . . .
 . . . . f b 1 1 1 1 1 f . . . .
-. . . . f f f f f f 1 f . . . .
-. . . . f 1 9 9 9 f 1 f . . . .
-. . . . f 9 9 9 9 f 1 f . . . .
-. . . . f 9 9 8 8 f b f . . . .
-. . . . f f f f f b b f . . . .
+. . . . f f f f f f 1 f f f . .
+. . . . f 1 9 9 9 f 1 f b f . .
+. . . . f 9 9 9 9 f 1 f b f . .
+. . . . f 9 9 8 8 f b f b f . .
+. . . . f f f f f b b f 4 f . .
 . . . . f b 1 1 1 1 f 3 3 3 . .
 9 c c c f 1 1 1 1 1 1 f . 3 3 .
 . . . . f b 1 1 3 1 1 f . 3 . .
@@ -357,11 +357,11 @@ f b b b b b b f
 . . . . . . . . . . . . . . . .
 . . . . . f f f f f f . . . . .
 . . . . f b 1 1 1 1 1 f . . . .
-. . . . f f f f f f 1 f . . . .
-. . . . f 1 9 9 9 f 1 f . . . .
-. . . . f 9 9 9 9 f 1 f . . . .
-. . . . f 9 9 8 8 f b f . . . .
-. . . . f f f f f b b f . . . .
+. . . . f f f f f f 1 f f f . .
+. . . . f 1 9 9 9 f 1 f b f . .
+. . . . f 9 9 9 9 f 1 f b f . .
+. . . . f 9 9 8 8 f b f b f . .
+. . . . f f f f f b b f 4 f . .
 . . . . f b 1 1 1 1 f 3 3 3 . .
 9 c c c f 1 1 1 1 1 1 f . 3 3 .
 . . . . f b 1 1 3 1 1 f . 3 . .
@@ -380,11 +380,11 @@ f b b b b b b f
 . . 3 . f 1 1 3 1 1 b f . . . .
 . 3 3 . f 1 1 1 1 1 1 f c c c 9
 . . 3 3 3 f 1 1 1 1 b f . . . .
-. . . . f b b f f f f f . . . .
-. . . . f b f 8 8 9 9 f . . . .
-. . . . f 1 f 9 9 9 9 f . . . .
-. . . . f 1 f 9 9 9 1 f . . . .
-. . . . f 1 f f f f f f . . . .
+. . f 4 f b b f f f f f . . . .
+. . f b f b f 8 8 9 9 f . . . .
+. . f b f 1 f 9 9 9 9 f . . . .
+. . f b f 1 f 9 9 9 1 f . . . .
+. . f f f 1 f f f f f f . . . .
 . . . . f 1 1 1 1 1 b f . . . .
 . . . . . f f f f f f . . . . .
 . . . . . . . . . . . . . . . .
@@ -398,11 +398,11 @@ f b b b b b b f
 . . 3 . f 1 1 3 1 1 b f . . . .
 . 3 3 . f 1 1 1 1 1 1 f c c c 9
 . . 3 3 3 f 1 1 1 1 b f . . . .
-. . . . f b b f f f f f . . . .
-. . . . f b f 8 8 9 9 f . . . .
-. . . . f 1 f 9 9 9 9 f . . . .
-. . . . f 1 f 9 9 9 1 f . . . .
-. . . . f 1 f f f f f f . . . .
+. . f 4 f b b f f f f f . . . .
+. . f b f b f 8 8 9 9 f . . . .
+. . f b f 1 f 9 9 9 9 f . . . .
+. . f b f 1 f 9 9 9 1 f . . . .
+. . f f f 1 f f f f f f . . . .
 . . . . f 1 1 1 1 1 b f . . . .
 . . . . . f f f f f f . . . . .
 . . . . . . . . . . . . . . . .
@@ -416,11 +416,11 @@ f b b b b b b f
 . . 3 . f 1 1 3 1 1 b f . . . .
 . 3 3 . f 1 1 1 1 1 1 f c c c 9
 . . 3 3 3 f 1 1 1 1 b f . . . .
-. . . . f b b f f f f f . . . .
-. . . . f b f 8 8 9 9 f . . . .
-. . . . f 1 f 9 9 9 9 f . . . .
-. . . . f 1 f 9 9 9 1 f . . . .
-. . . . f 1 f f f f f f . . . .
+. . f 4 f b b f f f f f . . . .
+. . f b f b f 8 8 9 9 f . . . .
+. . f b f 1 f 9 9 9 9 f . . . .
+. . f b f 1 f 9 9 9 1 f . . . .
+. . f f f 1 f f f f f f . . . .
 . . . . f 1 1 1 1 1 b f . . . .
 . . . . . f f f f f f . . . . .
 . . . . . . . . . . . . . . . .
@@ -434,11 +434,11 @@ f b b b b b b f
 . . 3 . f 1 1 3 1 1 b f . . . .
 . 3 3 . f 1 1 1 1 1 1 f c c c 9
 . . 3 3 3 f 1 1 1 1 b f . . . .
-. . . . f b b f f f f f . . . .
-. . . . f b f 8 8 9 9 f . . . .
-. . . . f 1 f 9 9 9 9 f . . . .
-. . . . f 1 f 9 9 9 1 f . . . .
-. . . . f 1 f f f f f f . . . .
+. . f 4 f b b f f f f f . . . .
+. . f b f b f 8 8 9 9 f . . . .
+. . f b f 1 f 9 9 9 9 f . . . .
+. . f b f 1 f 9 9 9 1 f . . . .
+. . f f f 1 f f f f f f . . . .
 . . . . f 1 1 1 1 1 b f . . . .
 . . . . . f f f f f f . . . . .
 . . . . . . . . . . . . . . . .
@@ -452,11 +452,11 @@ f b b b b b b f
 . . . . f b 1 1 3 1 1 f . 3 . .
 9 c c c f 1 1 1 1 1 1 f . 3 3 .
 . . . . f b 1 1 1 1 f 3 3 3 . .
-. . . . f f f f f b b f . . . .
-. . . . f 9 9 8 8 f b f . . . .
-. . . . f 9 9 9 9 f 1 f . . . .
-. . . . f 1 9 9 9 f 1 f . . . .
-. . . . f f f f f f 1 f . . . .
+. . . . f f f f f b b f 4 f . .
+. . . . f 9 9 8 8 f b f b f . .
+. . . . f 9 9 9 9 f 1 f b f . .
+. . . . f 1 9 9 9 f 1 f b f . .
+. . . . f f f f f f 1 f f f . .
 . . . . f b 1 1 1 1 1 f . . . .
 . . . . . f f f f f f . . . . .
 . . . . . . . . . . . . . . . .
@@ -470,11 +470,11 @@ f b b b b b b f
 . . . . f b 1 1 3 1 1 f . 3 . .
 9 c c c f 1 1 1 1 1 1 f . 3 3 .
 . . . . f b 1 1 1 1 f 3 3 3 . .
-. . . . f f f f f b b f . . . .
-. . . . f 9 9 8 8 f b f . . . .
-. . . . f 9 9 9 9 f 1 f . . . .
-. . . . f 1 9 9 9 f 1 f . . . .
-. . . . f f f f f f 1 f . . . .
+. . . . f f f f f b b f 4 f . .
+. . . . f 9 9 8 8 f b f b f . .
+. . . . f 9 9 9 9 f 1 f b f . .
+. . . . f 1 9 9 9 f 1 f b f . .
+. . . . f f f f f f 1 f f f . .
 . . . . f b 1 1 1 1 1 f . . . .
 . . . . . f f f f f f . . . . .
 . . . . . . . . . . . . . . . .
@@ -488,11 +488,11 @@ f b b b b b b f
 . . . . f b 1 1 3 1 1 f . 3 . .
 9 c c c f 1 1 1 1 1 1 f . 3 3 .
 . . . . f b 1 1 1 1 f 3 3 3 . .
-. . . . f f f f f b b f . . . .
-. . . . f 9 9 8 8 f b f . . . .
-. . . . f 9 9 9 9 f 1 f . . . .
-. . . . f 1 9 9 9 f 1 f . . . .
-. . . . f f f f f f 1 f . . . .
+. . . . f f f f f b b f 4 f . .
+. . . . f 9 9 8 8 f b f b f . .
+. . . . f 9 9 9 9 f 1 f b f . .
+. . . . f 1 9 9 9 f 1 f b f . .
+. . . . f f f f f f 1 f f f . .
 . . . . f b 1 1 1 1 1 f . . . .
 . . . . . f f f f f f . . . . .
 . . . . . . . . . . . . . . . .
@@ -506,11 +506,11 @@ f b b b b b b f
 . . . . f b 1 1 3 1 1 f . 3 . .
 9 c c c f 1 1 1 1 1 1 f . 3 3 .
 . . . . f b 1 1 1 1 f 3 3 3 . .
-. . . . f f f f f b b f . . . .
-. . . . f 9 9 8 8 f b f . . . .
-. . . . f 9 9 9 9 f 1 f . . . .
-. . . . f 1 9 9 9 f 1 f . . . .
-. . . . f f f f f f 1 f . . . .
+. . . . f f f f f b b f 4 f . .
+. . . . f 9 9 8 8 f b f b f . .
+. . . . f 9 9 9 9 f 1 f b f . .
+. . . . f 1 9 9 9 f 1 f b f . .
+. . . . f f f f f f 1 f f f . .
 . . . . f b 1 1 1 1 1 f . . . .
 . . . . . f f f f f f . . . . .
 . . . . . . . . . . . . . . . .
@@ -1523,16 +1523,16 @@ e f f f e f f f e f f f e f f f e c f f e f f f f f f f f f f f f f f f e f f f 
 f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f b d f f f f f f d d d d b b b b b b b b c c c c f f f f f f d b f f f f f f f f f f f f
 e f f f e f f f e f f f e f f f e f f f e f f f 1 1 1 1 1 1 1 1 1 1 b b f f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f c c c c c c e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f b d f f e f f f d d d b b b b b b b b c c c c c e f f f e f d b e f f f e f f f e f f f
 e f f f e f f f e f f f e f f f e f f f e f f f 1 1 1 1 1 1 1 1 1 1 b b f f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f c c f f f f f f c c f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f b d d f f f d d b b b b b b b b c c c c c c e f f d d b f f e f f f e f f f e f f f
-e f f f e f f f e f f f e f f f e f f f e f f f 1 1 f f f f f f f f f f f f b f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f c f f f f f f f f f f c f e f f f c f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f d b b d d d d b b d d d d b b c e f f f e f f f e f f f e f f f e f f f
-e f f f e f f f e f f f e f f f e f f f e f f f 1 1 f f f f f f f f f f f f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f c f f f f 2 2 2 2 f f f f c e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e b b b b b b b c c c c c c c f e f f f e f f f e f f f e f f f e f f f
-e e f f e e f f e e f f e e f f e e f f e e f f 1 1 f f 9 9 9 9 9 9 1 1 f f f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e c f f f f 2 4 4 2 f f f f c e e f f e e f f e c f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e b b b b b b c c c c c c c c f e e f f e e f f e e f f e e f f e e f f
-e e f f e e f f e e f f e e f f e e f f e e f f 1 1 f f 9 9 9 9 9 9 1 1 f f f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f c f f f f f f f f f f c f e e f f e e f f e e f f e e b f e e f f e e f f e 1 f f e e f f e e f f e e f f e e b c b b c c c c c c c c f f e e f f e e f f e e f f e e f f e e f f
-e e f f e e f f e e f f e e f f e e f f e e f f 1 1 f f 9 9 9 9 9 9 9 9 f f f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f c f f f f f f f f c f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f c b f b b c c c c c c c c e f f e e f f e e f f e e f f e e f f e e f f
-e f f f e f f f e f f f e f f f e f f f e f f f 1 1 f f 9 9 9 9 9 9 9 9 f f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e a f a e f a f a f f f e f f f e f f f e f f c e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e c c c c c c f e f f f e f f f e f f f e f f f e f f f e f f f
-e e f f e e f f e e f f e e f f e e f f e e f f b b f f 8 8 8 8 9 9 9 9 f f f f e e b f e e f f e e f f e e f f e e f f e e f f e e f f e b f f e e a f e a f f a e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e c b e e 9 f b e f f e e f f e e f f e e f f e e f f e e f f e e f f
-e e f f e e f f e e f f e e f f e e f f e e f f b b f f 8 8 8 8 9 9 9 9 f f f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f a e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f
-e e f f e e f f e e f f e e f f e e f f e e f f b b b b f f f f f f f f f f f f e e f f e e f f e e f f e e f f e e f c e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e 1 f f a e f f e e f f e e f f e e f c b e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f
-e e f f e e f f e e f f e e f f e e f f e e f f b b b b f f f f f f f f f f f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f a a f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f b
+e f f f e f f f e f f f e f f f e f f f f f f f 1 1 f f f f f f f f f f f f b f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f c f f f f f f f f f f c f e f f f c f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f d b b d d d d b b d d d d b b c e f f f e f f f e f f f e f f f e f f f
+e f f f e f f f e f f f e f f f e f f f f f f f 1 1 f f f f f f f f f f f f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f c f f f f 2 2 2 2 f f f f c e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e b b b b b b b c c c c c c c f e f f f e f f f e f f f e f f f e f f f
+e e f f e e f f e e f f e e f f e e f f b b f f 1 1 f f 9 9 9 9 9 9 1 1 f f f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e c f f f f 2 4 4 2 f f f f c e e f f e e f f e c f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e b b b b b b c c c c c c c c f e e f f e e f f e e f f e e f f e e f f
+e e f f e e f f e e f f e e f f e e f f b b f f 1 1 f f 9 9 9 9 9 9 1 1 f f f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f c f f f f f f f f f f c f e e f f e e f f e e f f e e b f e e f f e e f f e 1 f f e e f f e e f f e e f f e e b c b b c c c c c c c c f f e e f f e e f f e e f f e e f f e e f f
+e e f f e e f f e e f f e e f f e e f f b b f f 1 1 f f 9 9 9 9 9 9 9 9 f f f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f c f f f f f f f f c f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f c b f b b c c c c c c c c e f f e e f f e e f f e e f f e e f f e e f f
+e f f f e f f f e f f f e f f f e f f f b b f f 1 1 f f 9 9 9 9 9 9 9 9 f f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e a f a e f a f a f f f e f f f e f f f e f f c e f f f e f f f e f f f e f f f e f f f e f f f e f f f e f f f e c c c c c c f e f f f e f f f e f f f e f f f e f f f e f f f
+e e f f e e f f e e f f e e f f e e f f b b f f b b f f 8 8 8 8 9 9 9 9 f f f f e e b f e e f f e e f f e e f f e e f f e e f f e e f f e b f f e e a f e a f f a e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e c b e e 9 f b e f f e e f f e e f f e e f f e e f f e e f f e e f f
+e e f f e e f f e e f f e e f f e e f f b b f f b b f f 8 8 8 8 9 9 9 9 f f f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f a e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f
+e e f f e e f f e e f f e e f f e e f f 4 4 f f b b b b f f f f f f f f f f f f e e f f e e f f e e f f e e f f e e f c e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e 1 f f a e f f e e f f e e f f e e f c b e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f
+e e f f e e f f e e f f e e f f e e f f 4 4 f f b b b b f f f f f f f f f f f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f a a f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f f e e f b
 e e e f e e e f e e e f e e e f e e 3 3 3 3 3 3 f f 1 1 1 1 1 1 1 1 b b f f e f e e e f e e e f e e e f e e e f e e e f e e e f e e e f e e e f e e e f e e e f e e e f e e e f e e e f e e e f e e e f e e e f e e e f a a a f e e e f e e e f e e e f e c b f e e e f e e e f e e e f e e e f e e e f e e e f e e e f e e e f
 e e e f e e e f e e e f e e e f e e 3 3 3 3 3 3 f f 1 1 1 1 1 1 1 1 b b f f e f e e e f e e e f e e e f e e e f e e e f e e e f e e e f e e e f e e e f e e e f c e e f e e e f e e c c c c c c c c e f e e e f e e e f a a a a e e e f e e e f e e e f c e e f e e e f e e e f e e e f e e e f e e e f e c e f e e e f e e e f
 e e e f e e e f e e e f e e 1 f 3 3 3 3 e e f f 1 1 1 1 1 1 1 1 1 1 1 1 f f c c c c c c 9 9 e f e e e f e e e f e e e f e e e f e e e f e b e f e e e f e e e f e e e f e e e c c c c c c c c c c c c c c c e f e e e f a a a a a a e f e e e f e 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 e e f e e e f e e e f e e e f e e e f e e e f
@@ -2146,6 +2146,119 @@ f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f 
 9 f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f 9
 9 f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f f 9
 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9
+`;
+            case "jetFlame1":return img`
+. . 5 5 . .
+. 5 4 4 5 .
+. 4 2 2 4 .
+. . 2 2 . .
+. . 2 . . .
+. . . . . .
+. . . . . .
+`;
+            case "jetFlame1U":return img`
+. . . . . .
+. . . . . .
+. . 2 . . .
+. . 2 2 . .
+. 4 2 2 4 .
+. 5 4 4 5 .
+. . 5 5 . .
+`;
+            case "jetFlame2":return img`
+. . 5 5 . .
+. 5 4 4 5 .
+5 4 2 2 4 .
+. 4 2 2 4 .
+. . 2 2 . .
+. . . 2 . .
+. . 2 . . .
+`;
+            case "jetFlame2U":return img`
+. . 2 . . .
+. . . 2 . .
+. . 2 2 . .
+. 4 2 2 4 .
+5 4 2 2 4 .
+. 5 4 4 5 .
+. . 5 5 . .
+`;
+            case "fuel0":return img`
+f f f f f f f f f f f f f f f f f f f f f f f f
+f c c c c c c c c c c c c c c c c c c c c c c f
+f c c c c c c c c c c c c c c c c c c c c c c f
+f c c c c c c c c c c c c c c c c c c c c c c f
+f f f f f f f f f f f f f f f f f f f f f f f f
+`;
+            case "fuel1":return img`
+f f f f f f f f f f f f f f f f f f f f f f f f
+f 2 2 c c c c c c c c c c c c c c c c c c c c f
+f 2 2 c c c c c c c c c c c c c c c c c c c c f
+f 2 2 c c c c c c c c c c c c c c c c c c c c f
+f f f f f f f f f f f f f f f f f f f f f f f f
+`;
+            case "fuel2":return img`
+f f f f f f f f f f f f f f f f f f f f f f f f
+f 2 2 2 2 c c c c c c c c c c c c c c c c c c f
+f 2 2 2 2 c c c c c c c c c c c c c c c c c c f
+f 2 2 2 2 c c c c c c c c c c c c c c c c c c f
+f f f f f f f f f f f f f f f f f f f f f f f f
+`;
+            case "fuel3":return img`
+f f f f f f f f f f f f f f f f f f f f f f f f
+f 4 4 4 4 4 4 c c c c c c c c c c c c c c c c f
+f 4 4 4 4 4 4 c c c c c c c c c c c c c c c c f
+f 4 4 4 4 4 4 c c c c c c c c c c c c c c c c f
+f f f f f f f f f f f f f f f f f f f f f f f f
+`;
+            case "fuel4":return img`
+f f f f f f f f f f f f f f f f f f f f f f f f
+f 4 4 4 4 4 4 4 4 c c c c c c c c c c c c c c f
+f 4 4 4 4 4 4 4 4 c c c c c c c c c c c c c c f
+f 4 4 4 4 4 4 4 4 c c c c c c c c c c c c c c f
+f f f f f f f f f f f f f f f f f f f f f f f f
+`;
+            case "fuel5":return img`
+f f f f f f f f f f f f f f f f f f f f f f f f
+f 4 4 4 4 4 4 4 4 4 4 4 c c c c c c c c c c c f
+f 4 4 4 4 4 4 4 4 4 4 4 c c c c c c c c c c c f
+f 4 4 4 4 4 4 4 4 4 4 4 c c c c c c c c c c c f
+f f f f f f f f f f f f f f f f f f f f f f f f
+`;
+            case "fuel6":return img`
+f f f f f f f f f f f f f f f f f f f f f f f f
+f 7 7 7 7 7 7 7 7 7 7 7 7 7 c c c c c c c c c f
+f 7 7 7 7 7 7 7 7 7 7 7 7 7 c c c c c c c c c f
+f 7 7 7 7 7 7 7 7 7 7 7 7 7 c c c c c c c c c f
+f f f f f f f f f f f f f f f f f f f f f f f f
+`;
+            case "fuel7":return img`
+f f f f f f f f f f f f f f f f f f f f f f f f
+f 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 c c c c c c c f
+f 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 c c c c c c c f
+f 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 c c c c c c c f
+f f f f f f f f f f f f f f f f f f f f f f f f
+`;
+            case "fuel8":return img`
+f f f f f f f f f f f f f f f f f f f f f f f f
+f 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 c c c c c f
+f 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 c c c c c f
+f 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 c c c c c f
+f f f f f f f f f f f f f f f f f f f f f f f f
+`;
+            case "fuel9":return img`
+f f f f f f f f f f f f f f f f f f f f f f f f
+f 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 c c c f
+f 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 c c c f
+f 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 c c c f
+f f f f f f f f f f f f f f f f f f f f f f f f
+`;
+            case "fuel10":return img`
+f f f f f f f f f f f f f f f f f f f f f f f f
+f 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 f
+f 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 f
+f 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 f
+f f f f f f f f f f f f f f f f f f f f f f f f
 `;
         }
         return null;

@@ -850,6 +850,46 @@ MENU_LABELS = {
 }
 
 
+# ---------------------------------------------------------------- jetpack
+def add_jetpack(img):
+    """A small pack on Piper's back (her left side, since the art faces right)."""
+    for y in range(3, 9):
+        for x in (2, 3):
+            if y == 3 or y == 8:
+                c = BLACK
+            elif x == 2:
+                c = BLACK
+            elif y == 7:
+                c = AMBER
+            else:
+                c = STEEL
+            if img[y][x] in (CLEAR, BLACK) or y < 8:
+                img[y][x] = c
+
+
+def jet_flame(frame):
+    img = blank(6, 7)
+    rows = [["..55..", ".5445.", ".4224.", "..22..", "..2...", "......", "......"],
+            ["..55..", ".5445.", "54224.", ".4224.", "..22..", "...2..", "..2..."]][frame]
+    lookup = {"5": GOLD, "4": AMBER, "2": CRIMSON}
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in lookup:
+                img[y][x] = lookup[ch]
+    return img
+
+
+def fuel_bar(level):
+    """Fuel gauge, level 0..10."""
+    img = blank(24, 5, BLACK)
+    color = MINT if level > 5 else AMBER if level > 2 else CRIMSON
+    for x in range(1, 23):
+        for y in range(1, 4):
+            filled = x - 1 < level * 22 // 10
+            img[y][x] = color if filled else SLATE
+    return img
+
+
 # ---------------------------------------------------------------- encoders
 def f4_base64(img):
     """MakeCode's image format: header, then columns of 4-bit pixels."""
@@ -938,6 +978,8 @@ def main():
         if bbox(art[name]) != hero_box:
             print(f"warning: {name} outline {bbox(art[name])} differs from heroIdleR {hero_box}")
     for name in [n for n in art if n.startswith("hero")]:
+        add_jetpack(art[name])
+    for name in [n for n in art if n.startswith("hero")]:
         art[name.replace("R", "L")] = mirror(art[name])
     for name in [n for n in art if n.startswith("hero")]:
         art[name + "U"] = vflip(art[name])
@@ -1000,6 +1042,11 @@ def main():
         images[f"digit{d}"] = digit_tile(d)
     images["dialSelect"] = dial_select()
     images["dialFrame"] = dial_frame()
+    for f in range(2):
+        images[f"jetFlame{f + 1}"] = jet_flame(f)
+        images[f"jetFlame{f + 1}U"] = vflip(jet_flame(f))
+    for lv in range(11):
+        images[f"fuel{lv}"] = fuel_bar(lv)
 
     # ---- palette into pxt.json
     pxt_path = ROOT / "pxt.json"

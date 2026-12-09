@@ -8,15 +8,16 @@ Something else is out there. **The Hush** is a vast machine that judges everythi
 takes ships apart and keeps their crews. Its drones, the **Echoes**, carry its voice. It wants
 the *Lumen* gone, and it would very much like Piper to join it.
 
-**Controls:** left/right to run · **A** to jump · **B** to fire the laser · **DOWN** to use terminals ·
-**MENU** to pause (resume, restart, or go back to the main menu). Everything works with the
+**Controls:** left/right to run · hold **A** to fly the jetpack · **B** to fire the laser · **DOWN** to use terminals ·
+**MENU** to pause (resume, restart, or go back to the main menu).
+The jetpack has a fuel gauge at the top of the screen. It drains while you fly and refills when you land. Everything works with the
 Retro Arcade's buttons; no keyboard needed.
 
 ## Main menu
 
 - **Story**: play the worlds in order, or replay any world you've already reached. Unlocked worlds
   are remembered even after the console is switched off.
-- **Battle Royale**: endless waves of Echoes in an arena. Each wave tells you how many to destroy, and
+- **Battle Royale**: endless waves of Echoes in an arena, and these ones hunt you down. Each wave tells you how many to destroy, and
   KIT counts down as you go. Every 5th wave the Hush itself shows up. Each wave is faster and meaner
   than the last, and clearing one gives back a heart. How far can you get? The game remembers your
   best score.
@@ -54,7 +55,8 @@ The numbers at the top of the code control how the game feels:
 
 | Try this | What happens |
 | --- | --- |
-| Set `JUMP_SPEED` to `300` | Super jumps |
+| Set `JET_FUEL` to `300` | A huge fuel tank: fly much higher |
+| Set `JET_SPEED` to `150` | A faster jetpack |
 | Set `GRAVITY` to `150` | Floaty low gravity |
 | Set `RUN_SPEED` to `120` | Piper runs really fast |
 | Set `ECHO_SPEED` to `60` | Faster Echoes (harder) |
