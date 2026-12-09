@@ -20,6 +20,7 @@ import base64
 import json
 import math
 import random
+import re
 import struct
 import zlib
 from pathlib import Path
@@ -64,18 +65,6 @@ def size(img):
     return len(img[0]), len(img)
 
 
-def mirror(img):
-    return [row[::-1] for row in img]
-
-
-def vflip(img):
-    return [list(row) for row in img[::-1]]
-
-
-def recolor(img, mapping):
-    return [[mapping.get(c, c) for c in row] for row in img]
-
-
 def put(img, x, y, c):
     w, h = size(img)
     if 0 <= x < w and 0 <= y < h:
@@ -110,28 +99,6 @@ def disc(img, cx, cy, r, color_fn):
                 c = color_fn(dx / r, dy / r, d / r)
                 if c is not None:
                     img[y][x] = c
-
-
-def sprinkle_stars(img, rng, count, area=None):
-    w, h = size(img)
-    x0, y0, x1, y1 = area or (0, 0, w, h)
-    for _ in range(count):
-        x, y = rng.randrange(x0, x1), rng.randrange(y0, y1)
-        if img[y][x] != BLACK:
-            continue
-        v = rng.random()
-        if v < 0.03:
-            img[y][x] = WHITE
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                put(img, x + dx, y + dy, STEEL)
-        elif v < 0.15:
-            img[y][x] = WHITE
-        elif v < 0.25:
-            img[y][x] = ICE
-        elif v < 0.5:
-            img[y][x] = STEEL
-        else:
-            img[y][x] = SLATE
 
 
 FONT = {
@@ -181,15 +148,6 @@ SMALL_DIGITS = {
     "4": ["#.#", "#.#", "###", "..#", "..#"],
     "7": ["###", "..#", ".#.", ".#.", ".#."],
 }
-
-
-def glyph(img, ch, x, y, color, font=FONT, scale=1):
-    for gy, row in enumerate(font[ch]):
-        for gx, px in enumerate(row):
-            if px == "#":
-                for sy in range(scale):
-                    for sx in range(scale):
-                        put(img, x + gx * scale + sx, y + gy * scale + sy, color)
 
 
 def text(img, s, y, scale, color_fn, outline=True):
@@ -318,82 +276,6 @@ def cave_crystals():
     return img
 
 
-def station_top():
-    img = blank(T, T, STEEL)
-    for y in range(3):
-        for x in range(T):
-            img[y][x] = AMBER if (x + y) % 6 < 3 else BLACK
-    for x in range(T):
-        img[3][x] = SLATE
-        img[4][x] = WHITE
-        img[15][x] = SLATE
-    for y in range(4, T):
-        img[y][15] = SLATE
-    for x, y in ((3, 8), (12, 8), (3, 12), (12, 12)):
-        img[y][x] = SLATE
-        put(img, x - 1, y - 1, WHITE)
-    return img
-
-
-def station_wall():
-    img = blank(T, T, SLATE)
-    for i in range(T):
-        img[0][i] = STEEL
-        img[i][0] = STEEL
-        img[15][i] = BLACK
-        img[i][15] = BLACK
-    for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
-        img[y][x] = STEEL
-    for x in range(5, 11):
-        img[7][x] = DEEP
-        img[8][x] = DEEP
-    img[7][7] = img[7][8] = ICE
-    return img
-
-
-def station_lamp():
-    img = blank(T, T)
-    for y in range(6):
-        img[y][7] = img[y][8] = SLATE
-    for x in range(5, 11):
-        img[6][x] = STEEL
-    for x in range(4, 12):
-        img[7][x] = STEEL
-        img[8][x] = SLATE
-    for x in range(5, 11):
-        img[9][x] = GOLD
-    for x in range(6, 10):
-        img[10][x] = GOLD
-    img[9][7] = img[9][8] = WHITE
-    for x, y in ((3, 11), (12, 11), (5, 13), (10, 13), (7, 14), (8, 14)):
-        img[y][x] = AMBER
-    return img
-
-
-def abyss_rock():
-    return speckled("abyssRock", DEEP, [(BLACK, 0.18), (SLATE, 0.08), (TEAL, 0.03)])
-
-
-def abyss_top():
-    img = abyss_rock()
-    for x in range(T):
-        img[0][x] = TEAL
-        if x % 4 == 1:
-            img[1][x] = ICE
-    return img
-
-
-def abyss_kelp():
-    img = blank(T, T)
-    for base, height, phase in ((4, 12, 0.0), (10, 9, 1.7), (13, 6, 3.1)):
-        for i in range(height):
-            y = 15 - i
-            x = base + round(1.2 * math.sin(i / 2.2 + phase))
-            put(img, x, y, TEAL if i % 3 else MINT)
-        put(img, base + round(1.2 * math.sin((height - 1) / 2.2 + phase)), 15 - height, ICE)
-    return img
-
-
 def hive_wall():
     img = speckled("hiveWall", PLUM, [(BLACK, 0.15), (SLATE, 0.08)])
     for x in range(T):
@@ -475,19 +357,6 @@ def lock_door():
     return img
 
 
-def code_door():
-    img = blank(T, T, SLATE)
-    for y in range(T):
-        img[y][0] = img[y][15] = BLACK
-        img[y][1] = img[y][14] = STEEL
-    for y in (0, 5, 10, 15):
-        for x in range(1, 15):
-            img[y][x] = STEEL
-    for i, (x, y) in enumerate((x, y) for y in (6, 8) for x in (5, 8, 11)):
-        img[y][x] = AMBER if i % 2 else GOLD
-    return img
-
-
 def node_socket():
     img = blank(T, T)
     for x in range(3, 13):
@@ -497,19 +366,6 @@ def node_socket():
     for x in (5, 10):
         img[12][x] = STEEL
     img[12][7] = img[12][8] = GOLD
-    return img
-
-
-def clue_tile(digit, position):
-    img = blank(T, T, SLATE)
-    for i in range(T):
-        img[0][i] = img[15][i] = img[i][0] = img[i][15] = STEEL
-    glyph(img, str(digit), 5, 2, GOLD)
-    spots = {1: [7], 2: [4, 10], 3: [3, 7, 11]}[position]
-    for x in spots:
-        for dx in (0, 1):
-            for y in (11, 12):
-                img[y][x + dx] = ICE
     return img
 
 
@@ -557,57 +413,6 @@ def node_orb():
     return img
 
 
-def gravity_pad():
-    img = blank(T, T)
-    for i, y in enumerate(range(9, 14)):  # up arrow
-        if i == 1:
-            for x in (4, 5, 6):
-                img[y][x] = ICE
-        else:
-            img[y][5] = ICE
-    for i, y in enumerate(range(9, 14)):  # down arrow
-        if i == 3:
-            for x in (9, 10, 11):
-                img[y][x] = ICE
-        else:
-            img[y][10] = ICE
-    for x in range(1, 15):
-        img[14][x] = VIOLET if x not in (7, 8) else ICE
-        img[15][x] = STEEL
-    img[15][0] = img[15][15] = SLATE
-    return img
-
-
-def wreck():
-    """The crashed survey ship Lumen, hull number 472."""
-    img = blank(48, 32)
-    for y in range(32):
-        for x in range(48):
-            ex, ey = (x + 0.5 - 25) / 22, (y + 0.5 - 17) / 7
-            if ex * ex + ey * ey <= 1:
-                img[y][x] = SLATE if y >= 20 else (STEEL if y > 12 else WHITE)
-    for x in range(36, 44):  # cockpit window
-        for y in range(13, 16):
-            if img[y][x]:
-                img[y][x] = ICE if (x + y) % 5 else WHITE
-    for x, top in ((4, 6), (5, 7), (6, 8), (7, 9), (8, 10), (9, 10)):  # tail fin
-        for y in range(top, 13):
-            img[y][x] = VIOLET
-    rng = random.Random("wreck")
-    for x in range(3, 12):  # broken rear end
-        for y in range(10, 24):
-            if img[y][x] and rng.random() < 0.35:
-                img[y][x] = BLACK
-    for x in range(14, 30):
-        img[19][x] = PINK
-    for i, ch in enumerate("472"):
-        glyph(img, ch, 16 + i * 4, 13, PINK, SMALL_DIGITS)
-    for x, y in ((20, 2), (22, 4), (19, 6), (23, 1), (21, 8)):  # smoke
-        img[y][x] = SLATE
-        put(img, x + 1, y, STEEL)
-    return img
-
-
 def hush(frame, shielded):
     rng = random.Random(f"hush{frame}")
     img = blank(32, 32)
@@ -637,217 +442,31 @@ def dialog_frame():
     return img
 
 
-# ---------------------------------------------------------------- backgrounds
-def dither_band(img, y0, y1, color):
-    """Fade a colour in from y0 (none) to y1 (solid) using an ordered pattern."""
-    for y in range(y0, min(y1, 120)):
-        t = (y - y0) / max(1, y1 - y0)
-        for x in range(160):
-            threshold = ((x % 4) * 4 + (y % 4)) / 16
-            if t > threshold and img[y][x] == BLACK:
-                img[y][x] = color
-
-
-def bg_moon(seed="bgMoon", planet=(118, 34, 18)):
-    rng = random.Random(seed)
-    img = blank(160, 120, BLACK)
-    if planet:
-        cx, cy, r = planet
-        disc(img, cx, cy, r, lambda dx, dy, d: SAND if dx + dy < -0.5 else STEEL if dx + dy < 0.4 else SLATE)
-        for y in range(120):  # a thin ring
-            for x in range(160):
-                ex, ey = (x + 0.5 - cx) / (r * 2.0), (y + 0.5 - cy) / (r * 0.35)
-                e = ex * ex + ey * ey
-                behind = (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 < r * r and y + 0.5 < cy
-                if 0.8 < e < 1.0 and not behind:
-                    img[y][x] = SAND if e < 0.9 else STEEL
-    sprinkle_stars(img, rng, 240)
-    dither_band(img, 70, 100, PLUM)
-    for x in range(160):
-        hill = 98 + 6 * math.sin(x / 23) + 4 * math.sin(x / 9 + 1)
-        for y in range(int(hill), 120):
-            img[y][x] = SLATE
-    return img
-
-
-def bg_cave():
-    rng = random.Random("bgCave")
-    img = blank(160, 120, BLACK)
-    phases = [rng.random() * 6.28 for _ in range(4)]
-    for y in range(120):
-        for x in range(160):
-            n = (math.sin(x / 13 + phases[0]) + math.sin(y / 11 + phases[1])
-                 + math.sin((x + y) / 17 + phases[2]) + 0.6 * math.sin((x - y) / 7 + phases[3]))
-            if n > 1.2:
-                img[y][x] = SLATE
-            elif n > 1.0:
-                img[y][x] = DEEP if (x + y) % 2 else BLACK
-    for x in range(0, 160, 9):
-        length = rng.randrange(6, 26)
-        for y in range(length):
-            half = int(3 * (1 - y / length))
-            for dx in range(-half, half + 1):
-                put(img, x + dx, y, SLATE)
-    for _ in range(26):
-        x, y = rng.randrange(4, 156), rng.randrange(20, 116)
-        put(img, x, y, ICE)
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            put(img, x + dx, y + dy, TEAL)
-    return img
-
-
-def bg_station():
-    rng = random.Random("bgStation")
-    img = blank(160, 120, BLACK)
-    for y in range(120):
-        for x in range(160):
-            if x % 40 == 0 or y % 40 == 0:
-                img[y][x] = SLATE
-    for x in range(0, 160, 40):
-        for y in range(0, 120, 40):
-            for dx, dy in ((3, 3), (-3, 3), (3, -3), (-3, -3)):
-                put(img, x + dx, y + dy, STEEL)
-    for cx in (40, 120):
-        disc(img, cx, 52, 14, lambda dx, dy, d: STEEL if d > 0.84 else (SLATE if d > 0.76 else BLACK))
-        sub = random.Random(f"window{cx}")
-        for _ in range(30):
-            a, r = sub.random() * 6.28, sub.random() * 10
-            img[int(52 + r * math.sin(a))][int(cx + r * math.cos(a))] = sub.choice([WHITE, ICE, STEEL])
-    disc(img, 126, 57, 4, lambda dx, dy, d: CRIMSON if dx + dy < 0.3 else PLUM)  # something watching
-    for y in range(86, 92):
-        for x in range(160):
-            img[y][x] = STEEL if y == 86 else (SLATE if y < 91 else BLACK)
-    for x in range(8, 160, 24):
-        img[88][x] = img[88][x + 1] = rng.choice([CRIMSON, MINT, AMBER])
-    return img
-
-
-def bg_abyss():
-    rng = random.Random("bgAbyss")
-    img = blank(160, 120, BLACK)
-    dither_band(img, 20, 60, DEEP)
-    for y in range(60, 120):
-        for x in range(160):
-            img[y][x] = DEEP
-    for y in range(100, 120):
-        for x in range(160):
-            if ((x % 4) * 4 + (y % 4)) / 16 < (y - 100) / 20:
-                img[y][x] = BLACK
-    for x in range(6, 160, 14):  # hanging and rising strands
-        top = rng.randrange(10, 50)
-        for y in range(top):
-            put(img, x + round(math.sin(y / 5 + x)), y, SLATE)
-        bottom = rng.randrange(70, 110)
-        for y in range(bottom, 120):
-            put(img, x + 7 + round(math.sin(y / 5 + x)), y, SLATE)
-    for _ in range(60):  # glowing motes
-        x, y = rng.randrange(160), rng.randrange(120)
-        img[y][x] = rng.choice([TEAL, TEAL, ICE, MINT])
-    return img
-
-
-def bg_hive():
-    rng = random.Random("bgHive")
-    img = blank(160, 120, BLACK)
-    for y in range(120):
-        for x in range(160):
-            n = math.sin(x / 9 + math.sin(y / 13) * 2) + math.sin(y / 7 + math.sin(x / 17) * 2)
-            if n > 1.3:
-                img[y][x] = PLUM
-            elif n > 1.15:
-                img[y][x] = SLATE
-    for cx in (30, 80, 130):  # ribs
-        for a in range(0, 180, 2):
-            x = cx + 34 * math.cos(math.radians(a))
-            y = 120 - 70 * math.sin(math.radians(a))
-            put(img, int(x), int(y), SLATE)
-            put(img, int(x), int(y) + 1, BLACK)
-    for _ in range(40):
-        x, y = rng.randrange(160), rng.randrange(120)
-        img[y][x] = CRIMSON
-    return img
-
-
-def bg_title(art, tiles, images):
-    img = bg_moon("bgTitle", planet=(132, 76, 8))
-    for y in range(98, 120):
-        for x in range(160):
-            img[y][x] = BLACK
-    for tx in range(10):
-        paste(img, tiles["moonTop"], tx * 16, 104)
-    text(img, "PIPER", 4, 3, lambda gy: GOLD if gy < 4 else AMBER)
-    text(img, "QUEST", 28, 3, lambda gy: GOLD if gy < 4 else AMBER)
-    text(img, "ECHOES", 54, 2, lambda gy: CRIMSON if gy % 2 else PINK)
-    paste(img, images["wreck"], 104, 80)
-    paste(img, art["heroIdleR"], 14, 72, 2)
-    paste(img, art["drone1"], 70, 76)
-    text(img, "PRESS A", 108, 1, lambda gy: WHITE)
-    return img
-
-
 # ---------------------------------------------------------------- menus
-def label(s, color=WHITE):
-    """One menu line: text on a dark bar. A row of these makes a menu panel."""
-    img = blank(128, 11, SLATE)
-    for x in range(128):
-        img[0][x] = img[10][x] = BLACK
-    for y in range(11):
-        img[y][0] = img[y][127] = BLACK
-    text(img, s, 2, 1, lambda gy: color, outline=False)
+def title_logo():
+    """Drawn small; the game shows it at double size (sprite scale 2) to save memory."""
+    img = blank(68, 10)
+    text(img, "PIPER QUEST", 1, 1, lambda gy: GOLD if gy < 4 else AMBER)
     return img
 
 
-def menu_cursor():
-    img = blank(7, 7)
-    for y in range(7):
-        for x in range(4 - abs(3 - y)):
-            put(img, x + 1, y, GOLD)
+def title_sub():
+    img = blank(38, 10)
+    text(img, "ECHOES", 1, 1, lambda gy: CRIMSON if gy % 2 else PINK)
     return img
 
 
-def digit_tile(d):
-    img = blank(14, 18, DEEP)
-    for x in range(14):
-        img[0][x] = img[17][x] = ICE
-    for y in range(18):
-        img[y][0] = img[y][13] = ICE
-    glyph(img, str(d), 2, 2, GOLD, scale=2)
+def star_tile(seed):
+    """Mostly empty tile with a star or two: cheap scenery instead of big backgrounds."""
+    rng = random.Random(seed)
+    img = blank(T, T)
+    for _ in range(rng.choice((1, 1, 2))):
+        x, y = rng.randrange(1, 15), rng.randrange(1, 15)
+        img[y][x] = rng.choice((WHITE, ICE, STEEL))
+        if rng.random() < 0.3:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                put(img, x + dx, y + dy, STEEL)
     return img
-
-
-def dial_select():
-    img = blank(18, 30)
-    for i in range(4):
-        for x in range(9 - i * 2 - 1, 9 + i * 2 + 1):
-            put(img, x, i, PINK)
-            put(img, x, 29 - i, PINK)
-    return img
-
-
-def dial_frame():
-    img = blank(96, 60, BLACK)
-    for x in range(96):
-        img[0][x] = img[59][x] = ICE
-    for y in range(60):
-        img[y][0] = img[y][95] = ICE
-    text(img, "ENTER CODE", 4, 1, lambda gy: GOLD, outline=False)
-    text(img, "A: OK   B: BACK", 50, 1, lambda gy: STEEL, outline=False)
-    return img
-
-
-def bg_menu():
-    img = bg_moon("bgMenu", planet=(132, 96, 10))
-    text(img, "PIPER QUEST", 13, 2, lambda gy: GOLD if gy < 4 else AMBER)
-    text(img, "ECHOES", 32, 1, lambda gy: CRIMSON if gy % 2 else PINK)
-    return img
-
-
-MENU_LABELS = {
-    "optStory": "STORY", "optBattle": "BATTLE ROYALE",
-    "optResume": "RESUME", "optRestart": "RESTART", "optQuit": "MAIN MENU",
-    "optWorld1": "1  THE GREEN MOON", "optWorld2": "2  CRYSTAL CAVES", "optWorld3": "3  DRIFT STATION",
-    "optWorld4": "4  THE UNDERTOW", "optWorld5": "5  THE MOTHERSHIP", "optWorld6": "6  THE HUSH",
-}
 
 
 # ---------------------------------------------------------------- jetpack
@@ -876,17 +495,6 @@ def jet_flame(frame):
         for x, ch in enumerate(row):
             if ch in lookup:
                 img[y][x] = lookup[ch]
-    return img
-
-
-def fuel_bar(level):
-    """Fuel gauge, level 0..10."""
-    img = blank(24, 5, BLACK)
-    color = MINT if level > 5 else AMBER if level > 2 else CRIMSON
-    for x in range(1, 23):
-        for y in range(1, 4):
-            filled = x - 1 < level * 22 // 10
-            img[y][x] = color if filled else SLATE
     return img
 
 
@@ -931,44 +539,37 @@ def png(path, img, scale=1):
 
 
 # ---------------------------------------------------------------- levels
+# theme: (ground top, ground fill, decoration, background colour used in main.ts)
 THEMES = {
-    "moon": ("moonTop", "moonRock", "moonPlant", "bgMoon"),
-    "cave": ("caveTop", "caveRock", "caveCrystals", "bgCave"),
-    "station": ("stationTop", "stationWall", "stationLamp", "bgStation"),
-    "abyss": ("abyssTop", "abyssRock", "abyssKelp", "bgAbyss"),
-    "hive": ("hiveTop", "hiveWall", "hiveEye", "bgHive"),
+    "moon": ("moonTop", "moonRock", "moonPlant", BLACK),
+    "cave": ("caveTop", "caveRock", "caveCrystals", SLATE),
+    "hive": ("hiveTop", "hiveWall", "hiveEye", BLACK),
 }
 FIXED = {
     "~": "hazard", "^": "hazardTop",
     "A": "violetOn", "a": "violetOff", "B": "tealOn", "b": "tealOff",
-    "D": "lockDoor", "X": "codeDoor", "N": "nodeSocket",
+    "D": "lockDoor", "N": "nodeSocket",
 }
 MARKERS = {
     "P": "startSpot", "*": "shardSpot", "w": "walkerSpot", "z": "droneSpot", "O": "portalSpot",
-    "K": "keySpot", "S": "switchSpot", "g": "padSpot", "G": "padTopSpot", "T": "termSpot",
-    "L": "logSpot", "C": "beaconSpot", "H": "bossSpot", "W": "wreckSpot",
+    "K": "keySpot", "S": "switchSpot", "L": "logSpot", "C": "beaconSpot", "H": "bossSpot",
 }
-WALLS = "#=ABDX"
+WALLS = "#=ABD"
 
 
 def parse_level(path):
-    theme, rows, keys = None, [], {}
+    theme, rows = None, []
     for line in path.read_text().splitlines():
         if line.startswith("# ") or not line.strip():
             continue
         if line.startswith("theme:"):
             theme = line.split(":", 1)[1].strip()
-        elif line.startswith("key:"):
-            # key: 1 = clue 3 2   ->  map letter "1" is a sign showing digit 3 with 2 dots
-            ch, rest = line[4:].split("=")
-            _, digit, pos = rest.split()
-            keys[ch.strip()] = f"clue{digit}{pos}"
         else:
             rows.append(line.rstrip())
     widths = {len(r) for r in rows}
     if len(widths) != 1:
         raise SystemExit(f"{path.name}: rows have different widths {sorted(widths)}")
-    return theme, rows, keys
+    return theme, rows
 
 
 def main():
@@ -979,80 +580,61 @@ def main():
             print(f"warning: {name} outline {bbox(art[name])} differs from heroIdleR {hero_box}")
     for name in [n for n in art if n.startswith("hero")]:
         add_jetpack(art[name])
-    for name in [n for n in art if n.startswith("hero")]:
-        art[name.replace("R", "L")] = mirror(art[name])
-    for name in [n for n in art if n.startswith("hero")]:
-        art[name + "U"] = vflip(art[name])
-    art["switchB"] = recolor(art["switchA"], {VIOLET: TEAL, PLUM: DEEP})
+    # left-facing Piper, the teal switch and the Hush's shield are made by
+    # main.ts when the game starts (flip / change colour), so they aren't stored
 
     images = dict(art)
     images["portalClosed"] = portal(None)
     for i in range(3):
         images[f"portalOpen{i + 1}"] = portal(i)
     images["nodeOrb"] = node_orb()
-    images["padFloor"] = gravity_pad()
-    images["padCeiling"] = vflip(images["padFloor"])
-    images["wreck"] = wreck()
     images["hush1"], images["hush2"] = hush(0, False), hush(1, False)
-    images["hushShield1"], images["hushShield2"] = hush(0, True), hush(1, True)
     images["dialogFrame"] = dialog_frame()
 
     tiles = {
         "transparency16": blank(T, T),
         "moonTop": moon_top(), "moonRock": moon_rock(), "moonPlant": moon_plant(),
         "caveTop": cave_top(), "caveRock": cave_rock(), "caveCrystals": cave_crystals(),
-        "stationTop": station_top(), "stationWall": station_wall(), "stationLamp": station_lamp(),
-        "abyssTop": abyss_top(), "abyssRock": abyss_rock(), "abyssKelp": abyss_kelp(),
         "hiveTop": hive_top(), "hiveWall": hive_wall(), "hiveEye": hive_eye(),
         "hazard": hazard(),
         "violetOn": toggle_block(VIOLET, ICE, PLUM, True), "violetOff": toggle_block(VIOLET, ICE, PLUM, False),
         "tealOn": toggle_block(TEAL, ICE, DEEP, True), "tealOff": toggle_block(TEAL, ICE, DEEP, False),
-        "lockDoor": lock_door(), "codeDoor": code_door(), "nodeSocket": node_socket(),
+        "lockDoor": lock_door(), "nodeSocket": node_socket(),
+        "star1": star_tile("star1"), "star2": star_tile("star2"), "star3": star_tile("star3"),
     }
-    tiles["hazardTop"] = vflip(tiles["hazard"])
     marker_art = {
         "startSpot": art["heroIdleR"], "shardSpot": art["shard1"], "walkerSpot": art["walker1"],
         "droneSpot": art["drone1"], "portalSpot": images["portalOpen1"], "keySpot": art["keycard"],
-        "switchSpot": art["switchA"], "padSpot": images["padFloor"], "padTopSpot": images["padCeiling"],
-        "termSpot": art["codeTerm"], "logSpot": art["logTerm"], "beaconSpot": art["beaconOn"],
-        "bossSpot": images["hushShield1"], "wreckSpot": images["wreck"],
+        "switchSpot": art["switchA"], "logSpot": art["logTerm"], "beaconSpot": art["beaconOn"],
+        "bossSpot": images["hush1"],
     }
     for name, spr in marker_art.items():
         tiles[name] = marker(spr)
 
     level_files = sorted((TOOLS / "levels").glob("*.txt"))
     levels = [(p.stem, *parse_level(p)) for p in level_files]
-    for _, _, _, keys in levels:
-        for tname in keys.values():
-            if tname not in tiles:
-                tiles[tname] = clue_tile(int(tname[4]), int(tname[5]))
 
-    images["bgMoon"] = bg_moon()
-    images["bgCave"] = bg_cave()
-    images["bgStation"] = bg_station()
-    images["bgAbyss"] = bg_abyss()
-    images["bgHive"] = bg_hive()
-    images["bgTitle"] = bg_title(art, tiles, images)
-    images["bgMenu"] = bg_menu()
-    for name, words in MENU_LABELS.items():
-        images[name] = label(words)
-    images["optLocked"] = label("- LOCKED -", STEEL)
-    images["menuCursor"] = menu_cursor()
-    for d in range(10):
-        images[f"digit{d}"] = digit_tile(d)
-    images["dialSelect"] = dial_select()
-    images["dialFrame"] = dial_frame()
+    images["titleLogo"] = title_logo()
+    images["titleSub"] = title_sub()
     for f in range(2):
         images[f"jetFlame{f + 1}"] = jet_flame(f)
-        images[f"jetFlame{f + 1}U"] = vflip(jet_flame(f))
-    for lv in range(11):
-        images[f"fuel{lv}"] = fuel_bar(lv)
 
     # ---- palette into pxt.json
     pxt_path = ROOT / "pxt.json"
     cfg = json.loads(pxt_path.read_text())
     cfg["palette"] = PALETTE_HEX
     pxt_path.write_text(json.dumps(cfg, indent=4) + "\n")
+
+    # ---- only keep art the game uses: everything in images.g.ts ends up on the
+    # console, used or not, and the Retro Arcade has very little room.
+    code = (ROOT / "main.ts").read_text(encoding="utf-8")
+    used_images = set(re.findall(r"assets\.image`(\w+)`", code))
+    dropped = sorted(n for n in images if n not in used_images)
+    images = {n: img for n, img in images.items() if n in used_images}
+    missing = sorted(used_images - set(images))
+    if missing:
+        raise SystemExit(f"main.ts uses images that don't exist: {missing}")
+    print("left out (not used by main.ts):", ", ".join(dropped) or "nothing")
 
     # ---- images.g.jres / images.g.ts
     jres = {name: {"data": f4_base64(img), "mimeType": "image/x-mkcd-f4", "displayName": name}
@@ -1066,6 +648,29 @@ def main():
         "        switch(helpers.stringTrim(name)) {\n" + cases + "\n        }\n        return null;\n    })\n\n"
         "}\n// Auto-generated code. Do not edit.\n")
 
+    # ---- work out every map's tiles first, scattering stars into empty space
+    grids = []
+    for lname, theme, rows in levels:
+        top, fill, decor, bg_color = THEMES[theme]
+        legend = {".": "transparency16", "#": top, "=": fill, "d": decor, **FIXED, **MARKERS}
+        rng = random.Random(lname)
+        grid = []
+        for r in rows:
+            out = []
+            for ch in r:
+                if ch not in legend:
+                    raise SystemExit(f"{lname}: unknown map letter '{ch}'")
+                name = legend[ch]
+                if ch == "." and rng.random() < 0.06:
+                    name = rng.choice(("star1", "star2", "star3"))
+                out.append(name)
+            grid.append(out)
+        grids.append((lname, rows, grid, bg_color))
+    used_tiles = {"transparency16"} | set(re.findall(r"assets\.tile`(\w+)`", code))
+    for _, _, grid, _ in grids:
+        used_tiles |= {n for row in grid for n in row}
+    tiles = {n: img for n, img in tiles.items() if n in used_tiles}
+
     # ---- tilemap.g.jres / tilemap.g.ts
     tile_names = list(tiles)
     tjres, decls, maps = {}, [], []
@@ -1077,14 +682,10 @@ def main():
         decls.append(f"    //% fixedInstance jres blockIdentity=images._tile\n"
                      f"    export const {name} = image.ofBuffer(hex``);")
     PREVIEW.mkdir(exist_ok=True)
-    for lname, theme, rows, keys in levels:
-        top, fill, decor, bg_name = THEMES[theme]
-        legend = {".": "transparency16", "#": top, "=": fill, "d": decor, **FIXED, **MARKERS, **keys}
-        for r in rows:
-            for ch in r:
-                if ch not in legend:
-                    raise SystemExit(f"{lname}: unknown map letter '{ch}'")
-        cells = [[tile_names.index(legend[ch]) for ch in r] for r in rows]
+    for lname, rows, grid, bg_color in grids:
+        # each map only lists the tiles it uses, which keeps the console build small
+        level_tiles = ["transparency16"] + [t for t in tile_names if t != "transparency16" and any(t in row for row in grid)]
+        cells = [[level_tiles.index(n) for n in row] for row in grid]
         walls = [[2 if ch in WALLS else 0 for ch in r] for r in rows]
         w, h = len(rows[0]), len(rows)
         tm = bytes([w & 255, w >> 8, h & 255, h >> 8] + [c for row in cells for c in row])
@@ -1096,18 +697,13 @@ def main():
         tjres[lname] = {
             "id": lname, "mimeType": "application/mkcd-tilemap",
             "data": base64.b64encode(data.hex().encode()).decode(),
-            "tileset": [f"myTiles.{t}" for t in tile_names], "displayName": lname,
+            "tileset": [f"myTiles.{t}" for t in level_tiles], "displayName": lname,
         }
         maps.append(f'            case "{lname}":return tiles.createTilemap(hex`{tm.hex()}`, {img_literal(walls)}, '
-                    f'[{", ".join("myTiles." + t for t in tile_names)}], TileScale.Sixteen);')
-        bg = images[bg_name]
-        canvas = blank(w * T, h * T)
-        for y in range(h * T):
-            for x in range(w * T):
-                canvas[y][x] = bg[y % 120][x % 160]
-        for ty, row in enumerate(rows):
-            for tx, ch in enumerate(row):
-                tname = legend[ch]
+                    f'[{", ".join("myTiles." + t for t in level_tiles)}], TileScale.Sixteen);')
+        canvas = blank(w * T, h * T, bg_color)
+        for ty, row in enumerate(grid):
+            for tx, tname in enumerate(row):
                 if tname in marker_art:
                     spr = marker_art[tname]
                     sw, sh = size(spr)
@@ -1139,26 +735,16 @@ def main():
                     s[oy + y][ox + x] = img[y][x]
         return s
 
-    sprites = [img for n, img in images.items() if not n.startswith("bg") and max(size(img)) <= 16]
+    sprites = [img for n, img in images.items() if max(size(img)) <= 16]
     png(PREVIEW / "sprites.png", sheet(sprites, 10, 16), 5)
-    big = [images[n] for n in ("wreck", "hush1", "hush2", "hushShield1", "hushShield2")]
-    png(PREVIEW / "big.png", sheet(big, 5, 48), 4)
+    big = [images[n] for n in ("hush1", "hush2")]
+    png(PREVIEW / "big.png", sheet(big, 2, 48), 4)
     png(PREVIEW / "tiles.png", sheet(list(tiles.values()), 10, 16), 5)
-    menu = blank(160, 120)
-    paste(menu, images["bgMenu"], 0, 0)
-    for i, n in enumerate(["optWorld1", "optWorld2", "optWorld3", "optLocked", "optLocked", "optLocked"]):
-        paste(menu, images[n], 16, 42 + i * 12)
-    paste(menu, images["menuCursor"], 19, 44)
+    menu = blank(160, 120, BLACK)
+    logo2 = [[c for c in row for _ in range(2)] for row in images["titleLogo"] for _ in range(2)]
+    paste(menu, logo2, 80 - len(logo2[0]) // 2, 16)
+    paste(menu, images["titleSub"], 61, 33)
     png(PREVIEW / "menu.png", menu, 2)
-    dial = blank(160, 120)
-    paste(dial, images["bgStation"], 0, 0)
-    paste(dial, images["dialFrame"], 32, 30)
-    for i, d in enumerate((3, 8, 6)):
-        paste(dial, images[f"digit{d}"], 49 + 24 * i, 53)
-    paste(dial, images["dialSelect"], 71, 47)
-    png(PREVIEW / "dial.png", dial, 2)
-    for n in ("bgTitle", "bgMoon", "bgCave", "bgStation", "bgAbyss", "bgHive"):
-        png(PREVIEW / f"{n}.png", images[n], 2)
     print(f"built {len(images)} images, {len(tiles)} tiles, {len(levels)} levels")
 
 

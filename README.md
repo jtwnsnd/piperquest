@@ -1,6 +1,11 @@
 # Piper Quest: Echoes
 
-The survey ship *Lumen* is wrecked. Its core has shattered across five worlds, and the
+> **Console edition.** This version is trimmed to fit in the Elecfreaks Retro Arcade's memory.
+> The bigger browser version, with six worlds, painted backgrounds and a code-dial puzzle, is on the
+> [`full-edition`](../../tree/full-edition) branch. It plays in the MakeCode simulator but is too big
+> to download to the console.
+
+The survey ship *Lumen* is wrecked. Its core has shattered across two worlds, and the
 ship's computer puts the odds of fixing it at **0.3%**. Piper, the ship's engineer, and KIT,
 a sarcastic maintenance robot, go after the shards anyway.
 
@@ -8,7 +13,7 @@ Something else is out there. **The Hush** is a vast machine that judges everythi
 takes ships apart and keeps their crews. Its drones, the **Echoes**, carry its voice. It wants
 the *Lumen* gone, and it would very much like Piper to join it.
 
-**Controls:** left/right to run · hold **A** to fly the jetpack · **B** to fire the laser · **DOWN** to use terminals ·
+**Controls:** left/right to run · hold **A** to fly the jetpack · **B** to fire the laser · **DOWN** to read logs ·
 **MENU** to pause (resume, restart, or go back to the main menu).
 The jetpack has a fuel gauge at the top of the screen. It drains while you fly and refills when you land. Everything works with the
 Retro Arcade's buttons; no keyboard needed.
@@ -26,15 +31,10 @@ Retro Arcade's buttons; no keyboard needed.
 
 1. **The Green Moon**: the crash site. Shards, Echoes, a keycard and a locked door.
 2. **The Crystal Caves**: shoot a switch to swap which coloured blocks are solid.
-3. **Drift Station**: find the digits painted on the walls to crack a door code.
-4. **The Undertow**: gravity pads turn the ceiling into the floor.
-5. **The Mothership**: everything at once. Remember the ship's hull number.
-6. **The Hush**: shoot the nodes to drop its shield, then shoot the Hush.
-
-Code doors open with a dial: LEFT/RIGHT picks a digit, UP/DOWN changes it, A tries the code.
+3. **The Hush**: shoot the nodes to drop its shield, then shoot the Hush.
 
 Beacons save your progress. Running out of hearts sends you back to the last beacon.
-Each world also hides a log terminal from a crew that met the Hush first. See if you can find all five.
+Each world also hides a log terminal from a crew that met the Hush first. See if you can find all three.
 
 ## Open it in MakeCode
 
@@ -70,10 +70,11 @@ More ideas:
 - **Change KIT's jokes.** Look for `kitSays` and `KIT_QUIPS`.
 - **Change how Battle Royale gets harder.** Look in `startWave`, `spawnEchoes` and `volleyGap`.
   Each one uses the wave number in a little formula, like `2200 - 150 * wave`.
-- **Change the door code.** The `accessCode` function holds the answers (386 and 472).
-  Change the digits painted in `level3` to match.
-- **Draw your own hero.** Open **Assets**, find `heroIdleR`, and redraw it. (The left-facing and
-  upside-down versions are separate pictures: `heroIdleL`, `heroIdleRU`, `heroIdleLU`.)
+- **Change the menus.** `mainMenu`, `chooseWorld` and `pauseMenu` each give `chooseOption` a list
+  of words. Add a word, then handle its number in the `if` blocks after it.
+- **Draw your own hero.** Open **Assets**, find `heroIdleR`, and redraw it. The left-facing
+  pictures are made from it when the game starts, by flipping a copy (look near the bottom of the
+  code for `flipX`).
 - **Change a level.** Open `level1` in the Assets tab with the tilemap editor. The yellow-cornered
   tiles are "spots" that the game swaps for shards, Echoes, keys, switches, beacons and so on.
   Remember to use the **wall** tool on ground tiles so Piper can stand on them.
@@ -85,7 +86,7 @@ They were first generated from text files by a small Python script:
 
 - `tools/art.txt`: hand-drawn sprites, written one row of pixels per line
 - `tools/levels/level*.txt`: level maps drawn with letters (the key is at the top of `level1.txt`)
-- `tools/build_assets.py`: draws the tiles and backgrounds with code, sets the colour palette in
+- `tools/build_assets.py`: draws the tiles and sprites with code, sets the colour palette in
   `pxt.json`, and writes `images.g.*` and `tilemap.g.*`. Run `py tools/build_assets.py` (Python 3,
   no packages needed). It also saves preview pictures in `tools/preview/`.
 - `tools/check_blocks.js`: after `pxt build`, run `node tools/check_blocks.js` to confirm every line
@@ -93,6 +94,24 @@ They were first generated from text files by a small Python script:
   `loadProgress` and `saveProgress` use MakeCode's `settings` code, which has no Blocks.
 - The MENU button opens the game's own pause menu, which replaces MakeCode's built-in one
   (volume and brightness).
+
+### Fitting on the Retro Arcade
+
+The console has room for about 280 KB of program, and MakeCode's own game engine uses roughly
+240 KB of that, so a game only gets about 45 KB. MakeCode's **Download** warns with
+"... bytes too big" if a change goes over. To check from the command line instead:
+
+```
+node tools/check_size.js
+```
+
+It builds for the console's chip and prints how much room is left (about 5 KB right now), plus the
+biggest pieces of the game. Things that cost the most: full-screen pictures (about 10 KB each),
+stored pictures in general (a 16x16 sprite is about 140 bytes), map size, and long dialogue.
+To save room, this edition uses plain background colours with scattered star tiles, flips and
+recolours pictures in code instead of storing extra copies, draws the fuel gauge with rectangles,
+and shows the menus as speech bubbles. `build_assets.py` only writes out pictures that `main.ts`
+actually uses.
 
 Running the script overwrites any art changes made in MakeCode, so after editing in MakeCode, keep
 editing there.

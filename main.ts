@@ -1,10 +1,13 @@
 // =========================================================
 //  PIPER QUEST: ECHOES
-//  Left/Right: move   hold A: jetpack   B: laser   DOWN: use terminals
+//  Left/Right: move   hold A: jetpack   B: laser   DOWN: read logs
 //  MENU: pause menu
 //
 //  The survey ship Lumen is wrecked. Its core is scattered across
-//  five worlds, and the Hush wants what's left of it.
+//  two worlds, and the Hush wants what's left of it.
+//
+//  CONSOLE EDITION: trimmed to fit the Retro Arcade's memory.
+//  The full version (more worlds and art) is on the full-edition branch.
 // =========================================================
 
 namespace SpriteKind {
@@ -14,8 +17,6 @@ namespace SpriteKind {
     export const EnemyShot = SpriteKind.create()
     export const Key = SpriteKind.create()
     export const Switch = SpriteKind.create()
-    export const Pad = SpriteKind.create()
-    export const Terminal = SpriteKind.create()
     export const Log = SpriteKind.create()
     export const Beacon = SpriteKind.create()
     export const Node = SpriteKind.create()
@@ -52,10 +53,15 @@ let playing = false
 let levelDone = false
 let shardsLeft = 0
 let facingRight = true
-let gravityUp = false
-let heroLook = ""
+let frame = 0
+let heroPictures: Image[] = []
+let flamePictures: Image[] = []
+let tealSwitchPicture: Image = null
+let gaugePicture: Image = null
+let logo: Sprite = null
+let subtitle: Sprite = null
+let shieldPictures: Image[] = []
 let safeUntil = 0
-let padReadyAt = 0
 let useReadyAt = 0
 let hintReadyAt = 0
 let nextVolleyAt = 0
@@ -63,8 +69,6 @@ let respawnX = 0
 let respawnY = 0
 let hasKey = false
 let violetSolid = true
-let codeSolved = false
-let wrongCodes = 0
 let logRead = false
 let logsFound = 0
 let echoSpeed = 25
@@ -93,7 +97,6 @@ let jetFlame: Sprite = null
 let fuelGauge: Sprite = null
 let fuel = 100
 let thrusting = false
-let portal: Sprite = null
 let boss: Sprite = null
 let ECHO_LINES = ["Inferior.", "Unworthy.", "Insufficient.", "Obsolete.", "Your ship is already dead.", "Resistance is noise.", "You will fail.", "Submit.", "Irrelevant."]
 let KIT_QUIPS = ["Rebooting Piper. Please hold.", "Walk it off.", "That looked expensive.", "Again. Smarter this time.", "I'll pretend I didn't see that."]
@@ -123,28 +126,39 @@ function waitForRelease () {
     }
 }
 
-// Shows a list of option pictures. Returns the number picked
-// (0 = first), or -1 if B was pressed.
-function chooseOption (options: Image[], top: number): number {
+// Shows a list of choices as speech bubbles. The chosen one is
+// marked > like this <. Returns the number picked (0 = first),
+// or -1 if B was pressed.
+function chooseOption (options: string[], top: number): number {
     waitForRelease()
+    let items: Sprite[] = []
     for (let index = 0; index <= options.length - 1; index++) {
-        let item = sprites.create(options[index], SpriteKind.MenuItem)
+        let item = sprites.create(image.create(1, 1), SpriteKind.MenuItem)
         item.setFlag(SpriteFlag.RelativeToCamera, true)
-        item.setPosition(80, top + index * 12)
-        item.z = 100
+        item.setPosition(80, top + index * 14)
+        items.push(item)
     }
-    let cursor = sprites.create(assets.image`menuCursor`, SpriteKind.MenuItem)
-    cursor.setFlag(SpriteFlag.RelativeToCamera, true)
-    cursor.z = 101
     let selected = 0
     let choice = -2
+    let moved = true
     while (choice == -2) {
-        cursor.setPosition(23, top + selected * 12)
+        if (moved) {
+            moved = false
+            for (let index3 = 0; index3 <= options.length - 1; index3++) {
+                if (index3 == selected) {
+                    items[index3].sayText("> " + options[index3] + " <")
+                } else {
+                    items[index3].sayText(options[index3])
+                }
+            }
+        }
         if (controller.up.isPressed() && selected > 0) {
             selected += -1
+            moved = true
             waitForRelease()
         } else if (controller.down.isPressed() && selected < options.length - 1) {
             selected += 1
+            moved = true
             waitForRelease()
         } else if (controller.A.isPressed()) {
             choice = selected
@@ -163,11 +177,13 @@ function mainMenu () {
     playing = false
     clearLevel()
     hideCrew()
-    scene.setBackgroundImage(assets.image`bgMenu`)
+    scene.setBackgroundColor(15)
     tiles.setCurrentTilemap(tilemap`menu`)
+    logo.setFlag(SpriteFlag.Invisible, false)
+    subtitle.setFlag(SpriteFlag.Invisible, false)
     let picking = true
     while (picking) {
-        let choice = chooseOption([assets.image`optStory`, assets.image`optBattle`], 60)
+        let choice = chooseOption(["STORY", "BATTLE ROYALE"], 66)
         if (choice == 0) {
             let world = chooseWorld()
             if (world > 0) {
@@ -183,18 +199,18 @@ function mainMenu () {
 
 // Returns the world number picked, or 0 for "go back"
 function chooseWorld (): number {
-    let worldLabels = [assets.image`optWorld1`, assets.image`optWorld2`, assets.image`optWorld3`, assets.image`optWorld4`, assets.image`optWorld5`, assets.image`optWorld6`]
-    let options: Image[] = []
-    for (let index2 = 0; index2 <= 5; index2++) {
+    let worldNames = ["1 GREEN MOON", "2 CRYSTAL CAVES", "3 THE HUSH"]
+    let options: string[] = []
+    for (let index2 = 0; index2 <= 2; index2++) {
         if (index2 + 1 <= unlockedLevel) {
-            options.push(worldLabels[index2])
+            options.push(worldNames[index2])
         } else {
-            options.push(assets.image`optLocked`)
+            options.push("LOCKED")
         }
     }
     let world = -1
     while (world == -1) {
-        let choice = chooseOption(options, 48)
+        let choice = chooseOption(options, 62)
         if (choice == -1) {
             world = 0
         } else if (choice + 1 <= unlockedLevel) {
@@ -215,7 +231,7 @@ controller.menu.onEvent(ControllerButtonEvent.Pressed, function () {
 
 function pauseMenu () {
     freezePlay()
-    let choice = chooseOption([assets.image`optResume`, assets.image`optRestart`, assets.image`optQuit`], 48)
+    let choice = chooseOption(["RESUME", "RESTART", "MAIN MENU"], 52)
     if (choice == 1) {
         info.setLife(HEARTS)
         if (mode == "battle") {
@@ -230,7 +246,7 @@ function pauseMenu () {
     }
 }
 
-// Stop everything moving while a menu or the code dial is open
+// Stop everything moving while a menu is open
 function freezePlay () {
     playing = false
     controller.moveSprite(hero, 0, 0)
@@ -297,6 +313,8 @@ function showCrew () {
     hero.setFlag(SpriteFlag.Invisible, false)
     kit.setFlag(SpriteFlag.Invisible, false)
     fuelGauge.setFlag(SpriteFlag.Invisible, false)
+    logo.setFlag(SpriteFlag.Invisible, true)
+    subtitle.setFlag(SpriteFlag.Invisible, true)
     controller.moveSprite(hero, RUN_SPEED, 0)
     fuel = JET_FUEL
 }
@@ -323,11 +341,12 @@ function startStory (world: number) {
     info.setLife(HEARTS)
     logsFound = 0
     if (level == 1) {
-        scene.setBackgroundImage(assets.image`bgTitle`)
-        game.showLongText("SHIP COMPUTER: Core destroyed. Hull breached. Probability of restoring the Lumen: 0.3%.", DialogLayout.Bottom)
+        logo.setFlag(SpriteFlag.Invisible, true)
+        subtitle.setFlag(SpriteFlag.Invisible, true)
+        game.showLongText("SHIP: Core destroyed. Hull breached. Odds of getting the Lumen home: 0.3%.", DialogLayout.Bottom)
         kitSays("Good news: you're alive. Bad news: everything else.")
-        kitSays("The core blew apart across five worlds. Recover every shard, rebuild it, fly home. Simple. Ha.")
-        hushSays("Small ship. Small crew. Inferior. Lie still and you will be... improved.")
+        kitSays("The core blew apart across two worlds. Find every shard, fly home. Simple. Ha.")
+        hushSays("Small ship. Inferior crew. Lie still and be... improved.")
         piperSays("Pass.")
     }
     startLevel()
@@ -336,42 +355,27 @@ function startStory (world: number) {
 function levelIntro () {
     if (level == 1) {
         game.splash("WORLD 1", "THE GREEN MOON")
-        kitSays("Controls check. Hold A to fly. The jetpack refills when you land. B fires. DOWN uses terminals. MENU pauses. Try not to shoot me.")
-        kitSays("Every shard we recover brings a ship system back online. Find them all and the gate opens.")
+        kitSays("Hold A to fly. Land to refuel. B fires. DOWN reads logs. MENU pauses. Don't shoot me.")
+        kitSays("Every shard brings a ship system back. Get them all and the gate opens.")
     } else if (level == 2) {
         game.splash("WORLD 2", "THE CRYSTAL CAVES")
-        kitSays("See those switches? Shoot one and the violet and teal blocks swap. One colour is solid, never both.")
-    } else if (level == 3) {
-        game.splash("WORLD 3", "DRIFT STATION")
-        kitSays("The bulkhead wants a three-digit code. Someone painted digits on the walls. The dots say which place each digit goes.")
-        kitSays("Fun fact: I was rated 'defective, excessive personality'. They kept me anyway. Best decision they ever made.")
-    } else if (level == 4) {
-        game.splash("WORLD 4", "THE UNDERTOW")
-        kitSays("Gravity pads. Step on one and the ceiling becomes the floor. The jetpack always pushes you away from whatever you're standing on.")
-    } else if (level == 5) {
-        game.splash("WORLD 5", "THE MOTHERSHIP")
-        hushSays("You persist. Persistence is a malfunction.")
-        kitSays("Its own ship. The last shards are in here. The door wants our hull number. Hope you were paying attention when we crashed.")
+        kitSays("Shoot a switch and the violet and teal blocks swap. Only one colour is ever solid.")
+        kitSays("Fun fact: I was rated 'defective, excessive personality'. They kept me anyway.")
     } else {
         game.splash("THE HUSH", "")
         hushSays("Unworthy. Inferior. Inevitable.")
-        kitSays("Three nodes feed its shield. Shoot the nodes, then shoot it. Tactical genius, I know.")
+        kitSays("Three nodes feed its shield. Shoot them, then shoot it. Genius, I know.")
         offerAssimilation("Last offer. Join us. You lose nothing but yourself.", "That's everything.")
     }
 }
 
 function levelOutro () {
     if (level == 1) {
-        kitSays("Navigation restored. Odds revised: 2%. That's almost seven times better. Stay humble.")
-    } else if (level == 2) {
-        kitSays("Shields online. Odds: 9%. I checked the maths twice. Still bad. Less bad.")
-    } else if (level == 3) {
-        kitSays("Life support restored. Odds: 21%. Breathing is overrated, but I'm glad you're doing it.")
-    } else if (level == 4) {
-        kitSays("Engines online. Odds: 38%. I would celebrate, but I'm programmed not to.")
+        kitSays("Navigation restored. Odds revised: 4%. Stay humble.")
     } else {
+        hushSays("You persist. Persistence is a malfunction.")
         offerAssimilation("Stop. Join us. Become worthy. You will no longer be Piper.", "I like being Piper.")
-        kitSays("Core assembled. Odds: 61%. The Hush is the only thing between us and home. Of course it is.")
+        kitSays("Core assembled. Odds: 31%. Only the Hush stands between us and home.")
     }
 }
 
@@ -390,15 +394,11 @@ function offerAssimilation (offer: string, refusal: string) {
 
 function readLog () {
     if (level == 1) {
-        game.showLongText("LOG / Survey ship Meridian, day 3: Something answered our signal. It called us 'insufficient'. We laughed. We stopped laughing.", DialogLayout.Center)
+        game.showLongText("LOG / Meridian, day 3: Something answered our signal. It called us 'insufficient'. We laughed. Then we stopped.", DialogLayout.Center)
     } else if (level == 2) {
-        game.showLongText("LOG / Meridian, day 9: It takes ships apart and keeps the crews. It calls joining an upgrade. Kessler went over. He doesn't use his name any more.", DialogLayout.Center)
-    } else if (level == 3) {
-        game.showLongText("LOG / Station Vael: The Hush doesn't hate anything. It measures. And everything it measures comes up short.", DialogLayout.Center)
-    } else if (level == 4) {
-        game.showLongText("LOG / Undertow relay: Its drones bend gravity. The captain says we can't win. The captain is probably right.", DialogLayout.Center)
+        game.showLongText("LOG / Meridian, day 9: It keeps the crews. It calls it an upgrade. Kessler went over. He has no name now.", DialogLayout.Center)
     } else {
-        game.showLongText("LOG / Unknown: Every ship it found either joined it or broke. In all those years, not one of them simply refused.", DialogLayout.Center)
+        game.showLongText("LOG / Unknown: Every ship it found joined it or broke. Not one simply refused.", DialogLayout.Center)
     }
     if (!(logRead)) {
         logRead = true
@@ -416,31 +416,21 @@ function startLevel () {
     resetHero()
     echoSpeed = ECHO_SPEED
     violetSolid = true
-    codeSolved = false
-    wrongCodes = 0
     logRead = false
     if (level > unlockedLevel) {
         unlockedLevel = level
         saveProgress()
     }
+    // plain background colours (full-screen pictures don't fit in the console's memory)
     if (level == 1) {
-        scene.setBackgroundImage(assets.image`bgMoon`)
+        scene.setBackgroundColor(15)
         tiles.setCurrentTilemap(tilemap`level1`)
     } else if (level == 2) {
-        scene.setBackgroundImage(assets.image`bgCave`)
+        scene.setBackgroundColor(12)
         tiles.setCurrentTilemap(tilemap`level2`)
-    } else if (level == 3) {
-        scene.setBackgroundImage(assets.image`bgStation`)
-        tiles.setCurrentTilemap(tilemap`level3`)
-    } else if (level == 4) {
-        scene.setBackgroundImage(assets.image`bgAbyss`)
-        tiles.setCurrentTilemap(tilemap`level4`)
-    } else if (level == 5) {
-        scene.setBackgroundImage(assets.image`bgHive`)
-        tiles.setCurrentTilemap(tilemap`level5`)
     } else {
-        scene.setBackgroundImage(assets.image`bgHive`)
-        tiles.setCurrentTilemap(tilemap`level6`)
+        scene.setBackgroundColor(15)
+        tiles.setCurrentTilemap(tilemap`level3`)
     }
     placeThings()
     respawnX = hero.x
@@ -453,10 +443,8 @@ function startLevel () {
 
 function resetHero () {
     showCrew()
-    gravityUp = false
     hero.ay = GRAVITY
     hero.setVelocity(0, 0)
-    heroLook = ""
     hasKey = false
     keyIcon.setFlag(SpriteFlag.Invisible, true)
     bossAlive = false
@@ -471,8 +459,6 @@ function clearLevel () {
     sprites.destroyAllSpritesOfKind(SpriteKind.EnemyShot)
     sprites.destroyAllSpritesOfKind(SpriteKind.Key)
     sprites.destroyAllSpritesOfKind(SpriteKind.Switch)
-    sprites.destroyAllSpritesOfKind(SpriteKind.Pad)
-    sprites.destroyAllSpritesOfKind(SpriteKind.Terminal)
     sprites.destroyAllSpritesOfKind(SpriteKind.Log)
     sprites.destroyAllSpritesOfKind(SpriteKind.Beacon)
     sprites.destroyAllSpritesOfKind(SpriteKind.Node)
@@ -492,12 +478,7 @@ function placeThings () {
         tiles.placeOnTile(hero, spot)
         tiles.setTileAt(spot, assets.tile`transparency16`)
     }
-    for (let spot2 of tiles.getTilesByType(assets.tile`shardSpot`)) {
-        let shard = sprites.create(assets.image`shard1`, SpriteKind.Shard)
-        animation.runImageAnimation(shard, [assets.image`shard1`, assets.image`shard2`, assets.image`shard3`, assets.image`shard2`], 150, true)
-        tiles.placeOnTile(shard, spot2)
-        tiles.setTileAt(spot2, assets.tile`transparency16`)
-    }
+    placeSprites(assets.tile`shardSpot`, assets.image`shard1`, SpriteKind.Shard)
     for (let spot3 of tiles.getTilesByType(assets.tile`walkerSpot`)) {
         if (mode == "story") {
             spawnWalker(spot3)
@@ -514,61 +495,30 @@ function placeThings () {
         }
         tiles.setTileAt(spot4, assets.tile`transparency16`)
     }
-    for (let spot5 of tiles.getTilesByType(assets.tile`portalSpot`)) {
-        portal = sprites.create(assets.image`portalClosed`, SpriteKind.Portal)
-        tiles.placeOnTile(portal, spot5)
-        tiles.setTileAt(spot5, assets.tile`transparency16`)
-    }
-    for (let spot6 of tiles.getTilesByType(assets.tile`keySpot`)) {
-        let keycard = sprites.create(assets.image`keycard`, SpriteKind.Key)
-        tiles.placeOnTile(keycard, spot6)
-        tiles.setTileAt(spot6, assets.tile`transparency16`)
-    }
-    for (let spot7 of tiles.getTilesByType(assets.tile`switchSpot`)) {
-        let colourSwitch = sprites.create(assets.image`switchA`, SpriteKind.Switch)
-        tiles.placeOnTile(colourSwitch, spot7)
-        tiles.setTileAt(spot7, assets.tile`transparency16`)
-    }
-    for (let spot8 of tiles.getTilesByType(assets.tile`padSpot`)) {
-        let pad = sprites.create(assets.image`padFloor`, SpriteKind.Pad)
-        tiles.placeOnTile(pad, spot8)
-        tiles.setTileAt(spot8, assets.tile`transparency16`)
-    }
-    for (let spot9 of tiles.getTilesByType(assets.tile`padTopSpot`)) {
-        let pad2 = sprites.create(assets.image`padCeiling`, SpriteKind.Pad)
-        tiles.placeOnTile(pad2, spot9)
-        tiles.setTileAt(spot9, assets.tile`transparency16`)
-    }
-    for (let spot10 of tiles.getTilesByType(assets.tile`termSpot`)) {
-        let terminal = sprites.create(assets.image`codeTerm`, SpriteKind.Terminal)
-        tiles.placeOnTile(terminal, spot10)
-        tiles.setTileAt(spot10, assets.tile`transparency16`)
-    }
-    for (let spot11 of tiles.getTilesByType(assets.tile`logSpot`)) {
-        let logTerminal = sprites.create(assets.image`logTerm`, SpriteKind.Log)
-        tiles.placeOnTile(logTerminal, spot11)
-        tiles.setTileAt(spot11, assets.tile`transparency16`)
-    }
-    for (let spot12 of tiles.getTilesByType(assets.tile`beaconSpot`)) {
-        let beacon = sprites.create(assets.image`beaconOff`, SpriteKind.Beacon)
-        tiles.placeOnTile(beacon, spot12)
-        tiles.setTileAt(spot12, assets.tile`transparency16`)
-    }
-    for (let spot13 of tiles.getTilesByType(assets.tile`wreckSpot`)) {
-        let wreck = sprites.create(assets.image`wreck`, SpriteKind.Decor)
-        tiles.placeOnTile(wreck, spot13)
-        tiles.setTileAt(spot13, assets.tile`transparency16`)
-    }
+    placeSprites(assets.tile`portalSpot`, assets.image`portalClosed`, SpriteKind.Portal)
+    placeSprites(assets.tile`keySpot`, assets.image`keycard`, SpriteKind.Key)
+    placeSprites(assets.tile`switchSpot`, assets.image`switchA`, SpriteKind.Switch)
+    placeSprites(assets.tile`logSpot`, assets.image`logTerm`, SpriteKind.Log)
+    placeSprites(assets.tile`beaconSpot`, assets.image`beaconOff`, SpriteKind.Beacon)
     for (let spot14 of tiles.getTilesByType(assets.tile`bossSpot`)) {
         bossSpots.push(spot14)
         tiles.setTileAt(spot14, assets.tile`transparency16`)
         if (mode == "story") {
-            boss = sprites.create(assets.image`hushShield1`, SpriteKind.Boss)
+            boss = sprites.create(shieldPictures[0], SpriteKind.Boss)
             tiles.placeOnTile(boss, spot14)
             startBoss()
         }
     }
     shardsLeft = sprites.allOfKind(SpriteKind.Shard).length
+}
+
+// Put a sprite on every spot tile of one type, then clear the spot
+function placeSprites (spotTile: Image, picture: Image, kind: number) {
+    for (let spot15 of tiles.getTilesByType(spotTile)) {
+        let thing = sprites.create(picture, kind)
+        tiles.placeOnTile(thing, spot15)
+        tiles.setTileAt(spot15, assets.tile`transparency16`)
+    }
 }
 
 // =========================================================
@@ -587,37 +537,30 @@ function updateJetpack () {
     if (controller.A.isPressed() && fuel > 0) {
         thrusting = true
         fuel = Math.max(0, fuel - JET_BURN)
-        // push away from whatever Piper is standing on
-        if (gravityUp) {
-            hero.vy = JET_SPEED
-        } else {
-            hero.vy = 0 - JET_SPEED
-        }
+        hero.vy = 0 - JET_SPEED
     } else if (onGround()) {
         fuel = Math.min(JET_FUEL, fuel + JET_REFILL)
     }
     jetFlame.setFlag(SpriteFlag.Invisible, !(thrusting))
     if (thrusting) {
-        if (gravityUp) {
-            if (game.runtime() % 200 < 100) {
-                jetFlame.setImage(assets.image`jetFlame1U`)
-            } else {
-                jetFlame.setImage(assets.image`jetFlame2U`)
-            }
-        } else {
-            if (game.runtime() % 200 < 100) {
-                jetFlame.setImage(assets.image`jetFlame1`)
-            } else {
-                jetFlame.setImage(assets.image`jetFlame2`)
-            }
-        }
+        // the flame flickers between 2 pictures
+        jetFlame.setImage(flamePictures[frame % 2])
     }
-    fuelGauge.setImage(fuelImage(Math.round(fuel * 10 / JET_FUEL)))
+    drawFuelGauge()
 }
 
-function fuelImage (level: number): Image {
-    let pictures2 = [assets.image`fuel0`, assets.image`fuel1`, assets.image`fuel2`, assets.image`fuel3`, assets.image`fuel4`, assets.image`fuel5`, assets.image`fuel6`, assets.image`fuel7`, assets.image`fuel8`, assets.image`fuel9`, assets.image`fuel10`]
-    return pictures2[level]
+// The fuel gauge is drawn with rectangles: green when full, amber, then red
+function drawFuelGauge () {
+    let width = Math.round(fuel * 22 / JET_FUEL)
+    let colour = 7
+    if (fuel < JET_FUEL * 2 / 10) {
+        colour = 2
+    } else if (fuel < JET_FUEL / 2) {
+        colour = 4
+    }
+    gaugePicture.fill(15)
+    gaugePicture.fillRect(1, 1, 22, 3, 12)
+    gaugePicture.fillRect(1, 1, width, 3, colour)
 }
 
 controller.B.onEvent(ControllerButtonEvent.Pressed, function () {
@@ -633,32 +576,14 @@ function shootLaser () {
     } else {
         laser = sprites.createProjectileFromSprite(assets.image`laser`, hero, 0 - LASER_SPEED, 0)
     }
-    if (gravityUp) {
-        laser.y = hero.y - 2
-    } else {
-        laser.y = hero.y + 2
-    }
+    laser.y = hero.y + 2
     laser.setFlag(SpriteFlag.DestroyOnWall, true)
     music.play(music.melodyPlayable(music.pewPew), music.PlaybackMode.InBackground)
 }
 
-// Is Piper standing on something? (the ceiling counts when gravity is flipped)
+// Is Piper standing on something?
 function onGround (): boolean {
-    if (gravityUp) {
-        return hero.isHittingTile(CollisionDirection.Top)
-    }
     return hero.isHittingTile(CollisionDirection.Bottom)
-}
-
-function flipGravity () {
-    gravityUp = !(gravityUp)
-    if (gravityUp) {
-        hero.ay = 0 - GRAVITY
-    } else {
-        hero.ay = GRAVITY
-    }
-    hero.vy = 0
-    music.play(music.melodyPlayable(music.sonar), music.PlaybackMode.InBackground)
 }
 
 game.onUpdate(function () {
@@ -685,9 +610,6 @@ function updateHero () {
     if (!(facingRight)) {
         kitX = hero.x + 14
     }
-    if (gravityUp) {
-        kitY = hero.y + 14
-    }
     kit.x += (kitX - kit.x) / 8
     kit.y += (kitY - kit.y) / 8
     // the jetpack flame sits under the pack on Piper's back
@@ -696,59 +618,24 @@ function updateHero () {
     } else {
         jetFlame.x = hero.x + 5
     }
-    if (gravityUp) {
-        jetFlame.y = hero.y - 5
-    } else {
-        jetFlame.y = hero.y + 5
-    }
+    jetFlame.y = hero.y + 5
     updateHeroLook()
 }
 
-// Pick the right picture for what Piper is doing
+// Pick the right picture for what Piper is doing.
+// The list holds 4 poses (stand, step 1, step 2, flying) facing right,
+// then the same 4 facing left.
 function updateHeroLook () {
-    let look = "Idle"
+    let pose = 0
     if (!(onGround())) {
-        look = "Jump"
+        pose = 3
     } else if (hero.vx != 0) {
-        look = "Walk"
+        pose = [1, 0, 2, 0][frame % 4]
     }
-    if (facingRight) {
-        look = look + "R"
-    } else {
-        look = look + "L"
+    if (!(facingRight)) {
+        pose += 4
     }
-    if (gravityUp) {
-        look = look + "U"
-    }
-    if (look != heroLook) {
-        heroLook = look
-        animation.stopAnimation(animation.AnimationTypes.All, hero)
-        if (look == "IdleR") {
-            hero.setImage(assets.image`heroIdleR`)
-        } else if (look == "IdleL") {
-            hero.setImage(assets.image`heroIdleL`)
-        } else if (look == "JumpR") {
-            hero.setImage(assets.image`heroJumpR`)
-        } else if (look == "JumpL") {
-            hero.setImage(assets.image`heroJumpL`)
-        } else if (look == "WalkR") {
-            animation.runImageAnimation(hero, [assets.image`heroWalkR1`, assets.image`heroIdleR`, assets.image`heroWalkR2`, assets.image`heroIdleR`], 100, true)
-        } else if (look == "WalkL") {
-            animation.runImageAnimation(hero, [assets.image`heroWalkL1`, assets.image`heroIdleL`, assets.image`heroWalkL2`, assets.image`heroIdleL`], 100, true)
-        } else if (look == "IdleRU") {
-            hero.setImage(assets.image`heroIdleRU`)
-        } else if (look == "IdleLU") {
-            hero.setImage(assets.image`heroIdleLU`)
-        } else if (look == "JumpRU") {
-            hero.setImage(assets.image`heroJumpRU`)
-        } else if (look == "JumpLU") {
-            hero.setImage(assets.image`heroJumpLU`)
-        } else if (look == "WalkRU") {
-            animation.runImageAnimation(hero, [assets.image`heroWalkR1U`, assets.image`heroIdleRU`, assets.image`heroWalkR2U`, assets.image`heroIdleRU`], 100, true)
-        } else {
-            animation.runImageAnimation(hero, [assets.image`heroWalkL1U`, assets.image`heroIdleLU`, assets.image`heroWalkL2U`, assets.image`heroIdleLU`], 100, true)
-        }
-    }
+    hero.setImage(heroPictures[pose])
 }
 
 // Ouch! Lose a heart, then blink for a moment so Piper can escape
@@ -758,7 +645,7 @@ function hurtHero () {
         info.changeLifeBy(-1)
         scene.cameraShake(4, 300)
         music.play(music.melodyPlayable(music.powerDown), music.PlaybackMode.InBackground)
-        if (mode == "story" && level == 6 && bossPhase == 2 && info.life() == 1 && !(lastOfferMade)) {
+        if (mode == "story" && level == 3 && bossPhase == 2 && info.life() == 1 && !(lastOfferMade)) {
             lastOfferMade = true
             offerAssimilation("You are failing. Join us, and the struggle ends.", "Not today.")
         }
@@ -778,11 +665,9 @@ info.onLifeZero(function () {
 })
 
 function respawn () {
-    gravityUp = false
     hero.ay = GRAVITY
     hero.setPosition(respawnX, respawnY)
     hero.vy = 0
-    heroLook = ""
     info.setLife(HEARTS)
     safeUntil = game.runtime() + 1500
 }
@@ -802,28 +687,16 @@ scene.onOverlapTile(SpriteKind.Player, assets.tile`hazard`, function (sprite, lo
     hero.vy = 0 - BOUNCE_SPEED
     hurtHero()
 })
-scene.onOverlapTile(SpriteKind.Player, assets.tile`hazardTop`, function (sprite, location) {
-    hero.vy = BOUNCE_SPEED
-    hurtHero()
-})
-
-sprites.onOverlap(SpriteKind.Player, SpriteKind.Pad, function (sprite, otherSprite) {
-    if (game.runtime() > padReadyAt) {
-        padReadyAt = game.runtime() + 700
-        flipGravity()
-    }
-})
 
 // =========================================================
 //  SHARDS AND THE EXIT GATE
 // =========================================================
 sprites.onOverlap(SpriteKind.Player, SpriteKind.Shard, function (sprite, otherSprite) {
-    sprites.destroy(otherSprite, effects.halo, 300)
+    sprites.destroy(otherSprite)
     info.changeScoreBy(1)
     shardsLeft += -1
     music.play(music.melodyPlayable(music.baDing), music.PlaybackMode.InBackground)
     if (shardsLeft == 0) {
-        animation.runImageAnimation(portal, [assets.image`portalOpen1`, assets.image`portalOpen2`, assets.image`portalOpen3`], 120, true)
         kit.sayText("That's all of them. Gate's open.", 2000, false)
         music.play(music.melodyPlayable(music.powerUp), music.PlaybackMode.InBackground)
     } else {
@@ -866,9 +739,6 @@ scene.onHitWall(SpriteKind.Player, function (sprite, location) {
             hintReadyAt = game.runtime() + 2500
             hero.sayText("Locked. Need a keycard.", 1500, false)
         }
-    } else if (tiles.tileAtLocationEquals(location, assets.tile`codeDoor`) && game.runtime() > hintReadyAt) {
-        hintReadyAt = game.runtime() + 2500
-        hero.sayText("Needs a code.", 1500, false)
     }
 })
 
@@ -914,7 +784,7 @@ function flipSwitches () {
         if (violetSolid) {
             colourSwitch2.setImage(assets.image`switchA`)
         } else {
-            colourSwitch2.setImage(assets.image`switchB`)
+            colourSwitch2.setImage(tealSwitchPicture)
         }
     }
     music.play(music.melodyPlayable(music.zapped), music.PlaybackMode.InBackground)
@@ -923,19 +793,6 @@ function flipSwitches () {
         respawn()
     }
 }
-
-// Terminals: stand in front and press DOWN
-sprites.onOverlap(SpriteKind.Player, SpriteKind.Terminal, function (sprite, otherSprite) {
-    if (playing && !(codeSolved) && game.runtime() > useReadyAt) {
-        if (controller.down.isPressed()) {
-            useReadyAt = game.runtime() + 1000
-            useTerminal()
-        } else if (game.runtime() > hintReadyAt) {
-            hintReadyAt = game.runtime() + 2500
-            otherSprite.sayText("DOWN: use", 1200, false)
-        }
-    }
-})
 
 sprites.onOverlap(SpriteKind.Player, SpriteKind.Log, function (sprite, otherSprite) {
     if (playing && game.runtime() > useReadyAt) {
@@ -949,98 +806,11 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Log, function (sprite, otherSpri
     }
 })
 
-function accessCode (): number {
-    if (level == 5) {
-        return 472
-    }
-    return 386
-}
-
-function useTerminal () {
-    freezePlay()
-    let answer = enterCode()
-    if (answer == accessCode()) {
-        codeSolved = true
-        openDoors(assets.tile`codeDoor`)
-        kit.sayText("Access granted. Show-off.", 1500, false)
-    } else if (answer >= 0) {
-        wrongCodes += 1
-        music.play(music.melodyPlayable(music.buzzer), music.PlaybackMode.InBackground)
-        if (wrongCodes >= 2) {
-            if (level == 5) {
-                kitSays("Our hull number. It's painted on the Lumen. Big pink digits. Next to the hole.")
-            } else {
-                kitSays("Three signs on this station. One dot means first digit, two dots second, three dots third.")
-            }
-        } else {
-            hero.sayText("ACCESS DENIED", 1200, false)
-        }
-    }
-    resumePlay()
-}
-
-// The code dial: LEFT/RIGHT pick a digit, UP/DOWN change it,
-// A tries the code, B walks away. Returns -1 for B.
-function enterCode (): number {
-    waitForRelease()
-    let digits = [0, 0, 0]
-    let frame = sprites.create(assets.image`dialFrame`, SpriteKind.MenuItem)
-    frame.setFlag(SpriteFlag.RelativeToCamera, true)
-    frame.setPosition(80, 60)
-    frame.z = 100
-    let digitSprites: Sprite[] = []
-    for (let index3 = 0; index3 <= 2; index3++) {
-        let digitSprite = sprites.create(digitImage(0), SpriteKind.MenuItem)
-        digitSprite.setFlag(SpriteFlag.RelativeToCamera, true)
-        digitSprite.setPosition(56 + index3 * 24, 62)
-        digitSprite.z = 101
-        digitSprites.push(digitSprite)
-    }
-    let selector = sprites.create(assets.image`dialSelect`, SpriteKind.MenuItem)
-    selector.setFlag(SpriteFlag.RelativeToCamera, true)
-    selector.z = 102
-    let place = 0
-    let result = -2
-    while (result == -2) {
-        selector.setPosition(56 + place * 24, 62)
-        if (controller.left.isPressed() && place > 0) {
-            place += -1
-            waitForRelease()
-        } else if (controller.right.isPressed() && place < 2) {
-            place += 1
-            waitForRelease()
-        } else if (controller.up.isPressed()) {
-            digits[place] = (digits[place] + 1) % 10
-            digitSprites[place].setImage(digitImage(digits[place]))
-            waitForRelease()
-        } else if (controller.down.isPressed()) {
-            digits[place] = (digits[place] + 9) % 10
-            digitSprites[place].setImage(digitImage(digits[place]))
-            waitForRelease()
-        } else if (controller.A.isPressed()) {
-            result = digits[0] * 100 + digits[1] * 10 + digits[2]
-            waitForRelease()
-        } else if (controller.B.isPressed()) {
-            result = -1
-            waitForRelease()
-        }
-        pause(20)
-    }
-    sprites.destroyAllSpritesOfKind(SpriteKind.MenuItem)
-    return result
-}
-
-function digitImage (digit: number): Image {
-    let pictures = [assets.image`digit0`, assets.image`digit1`, assets.image`digit2`, assets.image`digit3`, assets.image`digit4`, assets.image`digit5`, assets.image`digit6`, assets.image`digit7`, assets.image`digit8`, assets.image`digit9`]
-    return pictures[digit]
-}
-
 // =========================================================
 //  ECHOES
 // =========================================================
 function spawnWalker (spot: tiles.Location) {
     let walker3 = sprites.create(assets.image`walker1`, SpriteKind.Enemy)
-    animation.runImageAnimation(walker3, [assets.image`walker1`, assets.image`walker2`], 250, true)
     tiles.placeOnTile(walker3, spot)
     walker3.ay = GRAVITY
     if (Math.percentChance(50)) {
@@ -1052,7 +822,6 @@ function spawnWalker (spot: tiles.Location) {
 
 function spawnDrone (spot: tiles.Location) {
     let drone2 = sprites.create(assets.image`drone1`, SpriteKind.Drone)
-    animation.runImageAnimation(drone2, [assets.image`drone1`, assets.image`drone2`], 200, true)
     tiles.placeOnTile(drone2, spot)
     if (mode == "battle") {
         // in Battle Royale, drones glide straight at Piper, even through walls
@@ -1064,13 +833,13 @@ function spawnDrone (spot: tiles.Location) {
 // Lasers destroy Echoes
 sprites.onOverlap(SpriteKind.Projectile, SpriteKind.Enemy, function (sprite, otherSprite) {
     sprites.destroy(sprite)
-    sprites.destroy(otherSprite, effects.disintegrate, 300)
+    sprites.destroy(otherSprite)
     music.play(music.melodyPlayable(music.smallCrash), music.PlaybackMode.InBackground)
     echoDestroyed()
 })
 sprites.onOverlap(SpriteKind.Projectile, SpriteKind.Drone, function (sprite, otherSprite) {
     sprites.destroy(sprite)
-    sprites.destroy(otherSprite, effects.fire, 300)
+    sprites.destroy(otherSprite)
     music.play(music.melodyPlayable(music.smallCrash), music.PlaybackMode.InBackground)
     echoDestroyed()
 })
@@ -1094,11 +863,7 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.EnemyShot, function (sprite, oth
 })
 
 function bounceHero () {
-    if (gravityUp) {
-        hero.vy = 100
-    } else {
-        hero.vy = -100
-    }
+    hero.vy = -100
 }
 
 // In the story, walkers turn around at walls...
@@ -1225,16 +990,14 @@ function spawnNodes () {
         tiles.placeOnTile(node, socket)
     }
     nodesLeft = sprites.allOfKind(SpriteKind.Node).length
-    animation.runImageAnimation(boss, [assets.image`hushShield1`, assets.image`hushShield2`], 200, true)
 }
 
 sprites.onOverlap(SpriteKind.Projectile, SpriteKind.Node, function (sprite, otherSprite) {
     sprites.destroy(sprite)
-    sprites.destroy(otherSprite, effects.fire, 300)
+    sprites.destroy(otherSprite)
     nodesLeft += -1
     music.play(music.melodyPlayable(music.smallCrash), music.PlaybackMode.InBackground)
     if (nodesLeft == 0) {
-        animation.runImageAnimation(boss, [assets.image`hush1`, assets.image`hush2`], 200, true)
         kit.sayText("Shield's down! Hit it!", 1500, false)
     }
 })
@@ -1253,7 +1016,7 @@ sprites.onOverlap(SpriteKind.Projectile, SpriteKind.Boss, function (sprite, othe
             } else if (bossPhase == 1) {
                 bossPhase = 2
                 bossHits = 0
-                hushSays("Recalibrating. You will fall up.")
+                hushSays("Recalibrating. You will be corrected.")
                 spawnNodes()
                 boss.vx = boss.vx * 1.5
                 boss.vy = boss.vy * 1.5
@@ -1271,32 +1034,23 @@ sprites.onOverlap(SpriteKind.Player, SpriteKind.Boss, function (sprite, otherSpr
     }
 })
 
-// In phase 2 the Hush keeps flipping gravity
-game.onUpdateInterval(5000, function () {
-    if (playing && mode == "story" && bossAlive && bossPhase == 2) {
-        flipGravity()
-        kit.sayText("Gravity!", 800, false)
-    }
-})
-
 function defeatBoss () {
     playing = false
     bossAlive = false
     sprites.destroyAllSpritesOfKind(SpriteKind.EnemyShot)
     let lastX = boss.x
     let lastY = boss.y
-    sprites.destroy(boss, effects.disintegrate, 1500)
+    sprites.destroy(boss)
     scene.cameraShake(8, 1500)
     music.play(music.melodyPlayable(music.bigCrash), music.PlaybackMode.UntilDone)
     pause(1600)
     let lastEcho = sprites.create(assets.image`drone1`, SpriteKind.Decor)
-    animation.runImageAnimation(lastEcho, [assets.image`drone1`, assets.image`drone2`], 300, true)
     lastEcho.setPosition(lastX, lastY)
-    game.showLongText("The Hush collapses... into one small, flickering Echo.", DialogLayout.Bottom)
+    game.showLongText("The Hush collapses into one flickering Echo.", DialogLayout.Bottom)
     lastEcho.sayText("...insufficient...", 2000, false)
     pause(2000)
     if (game.ask("DESTROY THE LAST ECHO?", "A = destroy   B = leave it")) {
-        sprites.destroy(lastEcho, effects.fire, 500)
+        sprites.destroy(lastEcho)
         piperSays("You don't get to measure anyone again.")
     } else {
         lastEcho.vy = -20
@@ -1305,7 +1059,7 @@ function defeatBoss () {
     kitSays("For the record, the odds were 0.3%.")
     piperSays("Then I was the 0.3.")
     kitSays("...I'm putting that on a mug.")
-    game.splash("LOGS RECOVERED", "" + logsFound + " of 5")
+    game.splash("LOGS RECOVERED", "" + logsFound + " of 3")
     game.setGameOverMessage(true, "THE LUMEN FLIES HOME.")
     game.gameOver(true)
 }
@@ -1320,7 +1074,7 @@ function startBattle () {
     playing = false
     clearLevel()
     resetHero()
-    scene.setBackgroundImage(assets.image`bgHive`)
+    scene.setBackgroundColor(15)
     tiles.setCurrentTilemap(tilemap`arena`)
     placeThings()
     respawnX = hero.x
@@ -1385,7 +1139,6 @@ function echoDestroyed () {
 
 function spawnBattleBoss () {
     boss = sprites.create(assets.image`hush1`, SpriteKind.Boss)
-    animation.runImageAnimation(boss, [assets.image`hush1`, assets.image`hush2`], 200, true)
     tiles.placeOnTile(boss, bossSpots._pickRandom())
     // the Hush drifts through walls straight at Piper
     boss.setFlag(SpriteFlag.GhostThroughWalls, true)
@@ -1400,7 +1153,7 @@ function spawnBattleBoss () {
 
 function battleBossDown () {
     bossAlive = false
-    sprites.destroy(boss, effects.disintegrate, 800)
+    sprites.destroy(boss)
     bossesBeaten += 1
     info.changeScoreBy(10)
     waveCleared()
@@ -1419,6 +1172,58 @@ function waveCleared () {
 }
 
 // =========================================================
+//  ANIMATION
+//  Every few moments, flip each moving thing to its next picture.
+// =========================================================
+game.onUpdateInterval(150, function () {
+    animateSprites()
+})
+
+function animateSprites () {
+    frame += 1
+    let shardPictures = [assets.image`shard1`, assets.image`shard2`, assets.image`shard3`, assets.image`shard2`]
+    for (let shard2 of sprites.allOfKind(SpriteKind.Shard)) {
+        shard2.setImage(shardPictures[frame % 4])
+    }
+    for (let walker6 of sprites.allOfKind(SpriteKind.Enemy)) {
+        if (frame % 2 == 0) {
+            walker6.setImage(assets.image`walker1`)
+        } else {
+            walker6.setImage(assets.image`walker2`)
+        }
+    }
+    for (let drone6 of sprites.allOfKind(SpriteKind.Drone)) {
+        if (frame % 2 == 0) {
+            drone6.setImage(assets.image`drone1`)
+        } else {
+            drone6.setImage(assets.image`drone2`)
+        }
+    }
+    if (frame % 4 == 0) {
+        kit.setImage(assets.image`kit2`)
+    } else {
+        kit.setImage(assets.image`kit1`)
+    }
+    if (mode == "story" && shardsLeft == 0) {
+        let portalPictures = [assets.image`portalOpen1`, assets.image`portalOpen2`, assets.image`portalOpen3`]
+        for (let gate of sprites.allOfKind(SpriteKind.Portal)) {
+            gate.setImage(portalPictures[frame % 3])
+        }
+    }
+    if (bossAlive) {
+        if (nodesLeft > 0) {
+            boss.setImage(shieldPictures[frame % 2])
+        } else {
+            if (frame % 2 == 0) {
+                boss.setImage(assets.image`hush1`)
+            } else {
+                boss.setImage(assets.image`hush2`)
+            }
+        }
+    }
+}
+
+// =========================================================
 //  TITLE AND START
 // =========================================================
 game.setDialogFrame(assets.image`dialogFrame`)
@@ -1427,7 +1232,6 @@ hero = sprites.create(assets.image`heroIdleR`, SpriteKind.Player)
 scene.cameraFollowSprite(hero)
 kit = sprites.create(assets.image`kit1`, SpriteKind.Helper)
 kit.setFlag(SpriteFlag.Ghost, true)
-animation.runImageAnimation(kit, [assets.image`kit1`, assets.image`kit1`, assets.image`kit1`, assets.image`kit2`], 300, true)
 keyIcon = sprites.create(assets.image`keycard`, SpriteKind.Helper)
 keyIcon.setFlag(SpriteFlag.RelativeToCamera, true)
 keyIcon.setFlag(SpriteFlag.Ghost, true)
@@ -1435,16 +1239,52 @@ keyIcon.setPosition(102, 5)
 jetFlame = sprites.create(assets.image`jetFlame1`, SpriteKind.Helper)
 jetFlame.setFlag(SpriteFlag.Ghost, true)
 jetFlame.z = -1
-fuelGauge = sprites.create(assets.image`fuel10`, SpriteKind.Helper)
+gaugePicture = image.create(24, 5)
+fuelGauge = sprites.create(gaugePicture, SpriteKind.Helper)
 fuelGauge.setFlag(SpriteFlag.RelativeToCamera, true)
 fuelGauge.setFlag(SpriteFlag.Ghost, true)
 fuelGauge.setPosition(80, 5)
+// Make the left-facing pictures by flipping the right-facing ones
+// (stored pictures take up memory on the console; flipped copies are made when the game starts)
+let rightPictures = [assets.image`heroIdleR`, assets.image`heroWalkR1`, assets.image`heroWalkR2`, assets.image`heroJumpR`]
+for (let picture of rightPictures) {
+    heroPictures.push(picture)
+}
+for (let picture2 of rightPictures) {
+    let leftPicture = picture2.clone()
+    leftPicture.flipX()
+    heroPictures.push(leftPicture)
+}
+flamePictures = [assets.image`jetFlame1`, assets.image`jetFlame2`]
+tealSwitchPicture = assets.image`switchA`.clone()
+tealSwitchPicture.replace(10, 6)
+tealSwitchPicture.replace(14, 8)
+// The Hush's shield: the same two pictures with the violet glow turned teal
+for (let hushPicture of [assets.image`hush1`, assets.image`hush2`]) {
+    let shielded = hushPicture.clone()
+    shielded.replace(10, 6)
+    shieldPictures.push(shielded)
+}
+logo = sprites.create(assets.image`titleLogo`, SpriteKind.Helper)
+logo.setFlag(SpriteFlag.RelativeToCamera, true)
+logo.setFlag(SpriteFlag.Ghost, true)
+logo.setPosition(80, 22)
+logo.scale = 2
+subtitle = sprites.create(assets.image`titleSub`, SpriteKind.Helper)
+subtitle.setFlag(SpriteFlag.RelativeToCamera, true)
+subtitle.setFlag(SpriteFlag.Ghost, true)
+subtitle.setPosition(80, 38)
 hideCrew()
 loadProgress()
 tiles.setCurrentTilemap(tilemap`menu`)
-scene.setBackgroundImage(assets.image`bgTitle`)
+scene.setBackgroundColor(15)
+let pressA = sprites.create(image.create(1, 1), SpriteKind.MenuItem)
+pressA.setFlag(SpriteFlag.RelativeToCamera, true)
+pressA.setPosition(80, 96)
+pressA.sayText("PRESS A")
 music.play(music.stringPlayable("A3 C4 E4 D4 C4 - E4 A4 G4 E4 D4 - C4 D4 B3 - ", 90), music.PlaybackMode.LoopingInBackground)
 while (!(controller.A.isPressed())) {
     pause(20)
 }
+sprites.destroy(pressA)
 mainMenu()

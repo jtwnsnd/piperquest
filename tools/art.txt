@@ -212,24 +212,6 @@ ffffffffff
 ..bccccb..
 .bbbbbbbb.
 
-@codeTerm
-............
-............
-.ffffffffff.
-.fccccccccf.
-.fc444444cf.
-.fc4f4f44cf.
-.fc444444cf.
-.fc4ff4f4cf.
-.fccccccccf.
-.ffffffffff.
-....fbbf....
-....fbbf....
-...fbbbbf...
-..fbbbbbbf..
-..fccccccf..
-..ffffffff..
-
 @logTerm
 ............
 ............

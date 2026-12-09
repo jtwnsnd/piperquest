@@ -15,23 +15,9 @@ namespace myTiles {
     //% fixedInstance jres blockIdentity=images._tile
     export const caveCrystals = image.ofBuffer(hex``);
     //% fixedInstance jres blockIdentity=images._tile
-    export const stationTop = image.ofBuffer(hex``);
-    //% fixedInstance jres blockIdentity=images._tile
-    export const stationWall = image.ofBuffer(hex``);
-    //% fixedInstance jres blockIdentity=images._tile
-    export const stationLamp = image.ofBuffer(hex``);
-    //% fixedInstance jres blockIdentity=images._tile
-    export const abyssTop = image.ofBuffer(hex``);
-    //% fixedInstance jres blockIdentity=images._tile
-    export const abyssRock = image.ofBuffer(hex``);
-    //% fixedInstance jres blockIdentity=images._tile
-    export const abyssKelp = image.ofBuffer(hex``);
-    //% fixedInstance jres blockIdentity=images._tile
     export const hiveTop = image.ofBuffer(hex``);
     //% fixedInstance jres blockIdentity=images._tile
     export const hiveWall = image.ofBuffer(hex``);
-    //% fixedInstance jres blockIdentity=images._tile
-    export const hiveEye = image.ofBuffer(hex``);
     //% fixedInstance jres blockIdentity=images._tile
     export const hazard = image.ofBuffer(hex``);
     //% fixedInstance jres blockIdentity=images._tile
@@ -45,11 +31,13 @@ namespace myTiles {
     //% fixedInstance jres blockIdentity=images._tile
     export const lockDoor = image.ofBuffer(hex``);
     //% fixedInstance jres blockIdentity=images._tile
-    export const codeDoor = image.ofBuffer(hex``);
-    //% fixedInstance jres blockIdentity=images._tile
     export const nodeSocket = image.ofBuffer(hex``);
     //% fixedInstance jres blockIdentity=images._tile
-    export const hazardTop = image.ofBuffer(hex``);
+    export const star1 = image.ofBuffer(hex``);
+    //% fixedInstance jres blockIdentity=images._tile
+    export const star2 = image.ofBuffer(hex``);
+    //% fixedInstance jres blockIdentity=images._tile
+    export const star3 = image.ofBuffer(hex``);
     //% fixedInstance jres blockIdentity=images._tile
     export const startSpot = image.ofBuffer(hex``);
     //% fixedInstance jres blockIdentity=images._tile
@@ -65,29 +53,15 @@ namespace myTiles {
     //% fixedInstance jres blockIdentity=images._tile
     export const switchSpot = image.ofBuffer(hex``);
     //% fixedInstance jres blockIdentity=images._tile
-    export const padSpot = image.ofBuffer(hex``);
-    //% fixedInstance jres blockIdentity=images._tile
-    export const padTopSpot = image.ofBuffer(hex``);
-    //% fixedInstance jres blockIdentity=images._tile
-    export const termSpot = image.ofBuffer(hex``);
-    //% fixedInstance jres blockIdentity=images._tile
     export const logSpot = image.ofBuffer(hex``);
     //% fixedInstance jres blockIdentity=images._tile
     export const beaconSpot = image.ofBuffer(hex``);
     //% fixedInstance jres blockIdentity=images._tile
     export const bossSpot = image.ofBuffer(hex``);
-    //% fixedInstance jres blockIdentity=images._tile
-    export const wreckSpot = image.ofBuffer(hex``);
-    //% fixedInstance jres blockIdentity=images._tile
-    export const clue63 = image.ofBuffer(hex``);
-    //% fixedInstance jres blockIdentity=images._tile
-    export const clue31 = image.ofBuffer(hex``);
-    //% fixedInstance jres blockIdentity=images._tile
-    export const clue82 = image.ofBuffer(hex``);
 
     helpers._registerFactory("tilemap", function(name: string) {
         switch(helpers.stringTrim(name)) {
-            case "arena":return tiles.createTilemap(hex`1e000a000e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e000000000000000000000000000000000000000000000000000000000e0e00001c00000000000000000000250000000000000000001c000000000e0e0000000000001b000000000000000000000000001b000000000000000e0e00000000000d0d0d0d000000000000000000000d0d0d0d00000000000e0e000000000000000000000000000000000000000000000000000000000e0e00000000000000000000000d0d0d0d0d0d00000000000000000000000e0e00001b000000000019000000000000000000000000000000001b00000e0e0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e`, img`
+            case "arena":return tiles.createTilemap(hex`1e000a00020202020202020202020202020202020202020202020202020202020202020004000000000000000000000005000000000005000300000000000302020000080000000000000000000009000000000000000000080000000002020000000000000700000000000000000000000000070000000000000002020000000000010101010000000000000000000001010101000000000002020000000000000000000000000000000003000000000000000000000002020000000000000000000000010101010101000000000005000000000002020000070000000000060000000000000000000000000000000007000002020101010101010101010101010101010101010101010101010101010102020202020202020202020202020202020202020202020202020202020202`, img`
 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
 2 . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
 2 . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
@@ -98,8 +72,8 @@ namespace myTiles {
 2 . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
-`, [myTiles.transparency16, myTiles.moonTop, myTiles.moonRock, myTiles.moonPlant, myTiles.caveTop, myTiles.caveRock, myTiles.caveCrystals, myTiles.stationTop, myTiles.stationWall, myTiles.stationLamp, myTiles.abyssTop, myTiles.abyssRock, myTiles.abyssKelp, myTiles.hiveTop, myTiles.hiveWall, myTiles.hiveEye, myTiles.hazard, myTiles.violetOn, myTiles.violetOff, myTiles.tealOn, myTiles.tealOff, myTiles.lockDoor, myTiles.codeDoor, myTiles.nodeSocket, myTiles.hazardTop, myTiles.startSpot, myTiles.shardSpot, myTiles.walkerSpot, myTiles.droneSpot, myTiles.portalSpot, myTiles.keySpot, myTiles.switchSpot, myTiles.padSpot, myTiles.padTopSpot, myTiles.termSpot, myTiles.logSpot, myTiles.beaconSpot, myTiles.bossSpot, myTiles.wreckSpot, myTiles.clue63, myTiles.clue31, myTiles.clue82], TileScale.Sixteen);
-            case "level1":return tiles.createTilemap(hex`38000c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001e0000000000000000150000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000101010000000000000015000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001500000000000000000000000000000000000000000000000000000000000000000000001a000000000000000000001b00001a000003000015000023000000000000000000000000000000000000000000000000000000000000000101010100000001010101010101010101010101010101010101010000000000000000000000000000000000000000000000000000000000000000000000010202020202020202020202020202020202020202000000000000000000000000002600001900000300001b001a000000000000000003240202020202020202020202020202020202020202021a000000001a00001d0001010101010101010101010101010110100101010101010101020202020202020202020202020202020202020202010110100101010101010202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202`, img`
+`, [myTiles.transparency16, myTiles.hiveTop, myTiles.hiveWall, myTiles.star1, myTiles.star2, myTiles.star3, myTiles.startSpot, myTiles.walkerSpot, myTiles.droneSpot, myTiles.bossSpot], TileScale.Sixteen);
+            case "level1":return tiles.createTilemap(hex`38000c000000000007000008000600000000070000080000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000007000000000000060000000000000000000000060000000000000c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000700000e0000000000000000050600000000000000000000000000000000000000000000000000000000000000000800000000000000000000000101010000000000000005000000070000000000000000060000000000000000000000000000000000000000000000000000000000000008000000000000000006000500000000080000000000000000000000000000000000000000070000000000000000080a000000000000000000000b00000a00000300000500000f000000000000000600060000000007000000000000000000000700000800000101010100000701010101010101010101010101010101010101010000000000000000060800000000000000000000000000000007000000000000000000010202020202020202020202020202020202020202000000000000000000000000000000000900000300000b000a000000000000060003100202020202020202020202020202020202020202020a000700060a00000d0001010101010101010101010101010104040101010101010101020202020202020202020202020202020202020202010104040101010101010202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202`, img`
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
@@ -112,8 +86,8 @@ namespace myTiles {
 . . . . . . . . . . . . . . . . . . . . . . . . . 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 . . . . . . . . . .
 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 . . 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 . . 2 2 2 2 2 2
 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
-`, [myTiles.transparency16, myTiles.moonTop, myTiles.moonRock, myTiles.moonPlant, myTiles.caveTop, myTiles.caveRock, myTiles.caveCrystals, myTiles.stationTop, myTiles.stationWall, myTiles.stationLamp, myTiles.abyssTop, myTiles.abyssRock, myTiles.abyssKelp, myTiles.hiveTop, myTiles.hiveWall, myTiles.hiveEye, myTiles.hazard, myTiles.violetOn, myTiles.violetOff, myTiles.tealOn, myTiles.tealOff, myTiles.lockDoor, myTiles.codeDoor, myTiles.nodeSocket, myTiles.hazardTop, myTiles.startSpot, myTiles.shardSpot, myTiles.walkerSpot, myTiles.droneSpot, myTiles.portalSpot, myTiles.keySpot, myTiles.switchSpot, myTiles.padSpot, myTiles.padTopSpot, myTiles.termSpot, myTiles.logSpot, myTiles.beaconSpot, myTiles.bossSpot, myTiles.wreckSpot, myTiles.clue63, myTiles.clue31, myTiles.clue82], TileScale.Sixteen);
-            case "level2":return tiles.createTilemap(hex`3c000e000505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050000000000060000000000000000000000000000000006000000000000000000000000000000000006000000000000000000001a0000000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004040400000000000000000000000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000001f0000000000001414000000000000000000000000000000000000000000000000000014140000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011000000000000000000000000000000000000001f001b1a000000000000000000001a0000000000000000000000000000000000000000000000000011001414000000001414141404111111111104040404040404000000000000001111110000000000000000000000000000000000000000000000000011000000000000000000000005000000000005050505050505000000000000000000000000000000000000000000000000000000190000001f00000011000000000000000000000005000000000005050505050505002400000000000000000000000000000000001b0023001d00040404040404040404040404040404040404101010100510101010100505050505050504040404040404040404040404040404040404040404040404050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505050505`, img`
+`, [myTiles.transparency16, myTiles.moonTop, myTiles.moonRock, myTiles.moonPlant, myTiles.hazard, myTiles.lockDoor, myTiles.star1, myTiles.star2, myTiles.star3, myTiles.startSpot, myTiles.shardSpot, myTiles.walkerSpot, myTiles.droneSpot, myTiles.portalSpot, myTiles.keySpot, myTiles.logSpot, myTiles.beaconSpot], TileScale.Sixteen);
+            case "level2":return tiles.createTilemap(hex`3c000e000202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020008000900030000000000000000000000000000000003000000000000000000000000000000000003000000000000000800000b0000000000030000000000000000000000000000000000000000000000000007000000000000000000000008000000000000000000000007000001010108000009000000000000000000000000000000000000000000000000000000000d00000000000000000000000000000000000800000000000000000000000000000000000900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000000000000000009000000000709000b00000000000000000000000000000000000000070000000f0000000000000606000000000008000000000000070000000000000000000800000006060000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000b0000000000000000000000000000000000000000000000000000000000000000000000000000070000000000000000000005000700000800000000000000000000000000070f000c0b000000000000000007000b00000000000000000009000000000000000000000000000007050006060000000006060606010505050505010101010101010000000000000005050500000000090000080000000007000000000000000000070000050000000000000000000000020000000000020202020202020000000000000000000000000000000000000000000000000000070a0000000f00000005000000000000000000000002000000000002020202020202001100000000000000000000000000000000000c0010000e00010101010101010101010101010101010101040404040204040404040202020202020201010101010101010101010101010101010101010101010101020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202`, img`
 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 2 2 . . . . . . .
@@ -128,56 +102,8 @@ namespace myTiles {
 . . . . . . . . . . 2 . . . . . . . . . . . 2 . . . . . 2 2 2 2 2 2 2 . . . . . . . . . . . . . . . . . . . . . . . . .
 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 . . . . 2 . . . . . 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
-`, [myTiles.transparency16, myTiles.moonTop, myTiles.moonRock, myTiles.moonPlant, myTiles.caveTop, myTiles.caveRock, myTiles.caveCrystals, myTiles.stationTop, myTiles.stationWall, myTiles.stationLamp, myTiles.abyssTop, myTiles.abyssRock, myTiles.abyssKelp, myTiles.hiveTop, myTiles.hiveWall, myTiles.hiveEye, myTiles.hazard, myTiles.violetOn, myTiles.violetOff, myTiles.tealOn, myTiles.tealOff, myTiles.lockDoor, myTiles.codeDoor, myTiles.nodeSocket, myTiles.hazardTop, myTiles.startSpot, myTiles.shardSpot, myTiles.walkerSpot, myTiles.droneSpot, myTiles.portalSpot, myTiles.keySpot, myTiles.switchSpot, myTiles.padSpot, myTiles.padTopSpot, myTiles.termSpot, myTiles.logSpot, myTiles.beaconSpot, myTiles.bossSpot, myTiles.wreckSpot, myTiles.clue63, myTiles.clue31, myTiles.clue82], TileScale.Sixteen);
-            case "level3":return tiles.createTilemap(hex`3c000e000808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080000000000090000000000000000000000000000000900000000000000000000000000000000000008000000000900000000000000080000090000000000000000000000000000000000000000000000000000000000110000000000001c0000000000000800000000000000000000000008000000000000000000000000000000000000000000000000000000000000000011000000000000000000000000000800000000000000000000000008000000000000000000000000000000000000000000000000000000000000000011000000000000000029000000000800000000000000000000000008000000000000000000000000000000000000000000000000000000001f00000011001e00000000001a00000000000800000000000000000000000008000000000000000000000000000000000000000000000007070707070707070707070707071414141414140000000800000000000000000000000008000000000000000000000000000000001a00000000000008000000000000000000000000000000000000000000000800000000000000000000000008000000000000000000000000000000070707000000070008000000000000000000000000000000000000000000001600000000000000000000000015000000000000000000000000000000000000000000080008000000000000000000000000000000000000000000001600000000001a00000000000015000000000000000000000000000027000000000700080008000000000000280000000000000000000000000000001600000000000000000000000015000000000000000019000000000000000000000800080008000000001b00000000001a0000000000000000220000160024000000000000001b230015001a00001d00070707070707070707070707070807080708070707070707070707070707070707070707070707070707070707101010070707070707070707070707080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808080808`, img`
-2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . 2 . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . 2 . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . 2 . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . 2 . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . . . . . 2 2 2 2 2 2 2 2 2 2 2 2 2 2 . . . . . . . . . 2 . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . 2 2 2 . . . 2 . 2 . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . . . 2 . 2 . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . 2 . 2 . 2 . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . 2 . 2 . 2 . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . 2 . . . . . .
-2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 . . . 2 2 2 2 2 2 2 2 2 2 2 2
-2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
-`, [myTiles.transparency16, myTiles.moonTop, myTiles.moonRock, myTiles.moonPlant, myTiles.caveTop, myTiles.caveRock, myTiles.caveCrystals, myTiles.stationTop, myTiles.stationWall, myTiles.stationLamp, myTiles.abyssTop, myTiles.abyssRock, myTiles.abyssKelp, myTiles.hiveTop, myTiles.hiveWall, myTiles.hiveEye, myTiles.hazard, myTiles.violetOn, myTiles.violetOff, myTiles.tealOn, myTiles.tealOff, myTiles.lockDoor, myTiles.codeDoor, myTiles.nodeSocket, myTiles.hazardTop, myTiles.startSpot, myTiles.shardSpot, myTiles.walkerSpot, myTiles.droneSpot, myTiles.portalSpot, myTiles.keySpot, myTiles.switchSpot, myTiles.padSpot, myTiles.padTopSpot, myTiles.termSpot, myTiles.logSpot, myTiles.beaconSpot, myTiles.bossSpot, myTiles.wreckSpot, myTiles.clue63, myTiles.clue31, myTiles.clue82], TileScale.Sixteen);
-            case "level4":return tiles.createTilemap(hex`3c000e000b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0000000000000000000000000000181800001a0000000000210000000000000000000000001a000018180000210000000000000018181800002100000000000000000000000000000000000000000000000000000000000000000000000a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b000000001c00000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000000000000000000000b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b0000000000000000000000000000000000000000000000000000000019000c0020000000000000000000000000000000000000001a001b0c0020000b00000000000000002400000c1a23001b00200000000000001d000a0a0a0a0a0a0a0a0a10101010101010101010101010100a0a0a0a0a0a0a0a0a0a0a10101010101010100a0a0a0a0a0a0a0a0a0a10101010100a0a0a0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b`, img`
-2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . . . . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . . . . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . . . . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . . . . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . . . . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . . . . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . . . . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . . . . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . . . . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . . . . . . . . .
-2 2 2 2 2 2 2 2 2 . . . . . . . . . . . . . . 2 2 2 2 2 2 2 2 2 2 2 . . . . . . . . 2 2 2 2 2 2 2 2 2 2 . . . . . 2 2 2
-2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
-`, [myTiles.transparency16, myTiles.moonTop, myTiles.moonRock, myTiles.moonPlant, myTiles.caveTop, myTiles.caveRock, myTiles.caveCrystals, myTiles.stationTop, myTiles.stationWall, myTiles.stationLamp, myTiles.abyssTop, myTiles.abyssRock, myTiles.abyssKelp, myTiles.hiveTop, myTiles.hiveWall, myTiles.hiveEye, myTiles.hazard, myTiles.violetOn, myTiles.violetOff, myTiles.tealOn, myTiles.tealOff, myTiles.lockDoor, myTiles.codeDoor, myTiles.nodeSocket, myTiles.hazardTop, myTiles.startSpot, myTiles.shardSpot, myTiles.walkerSpot, myTiles.droneSpot, myTiles.portalSpot, myTiles.keySpot, myTiles.switchSpot, myTiles.padSpot, myTiles.padTopSpot, myTiles.termSpot, myTiles.logSpot, myTiles.beaconSpot, myTiles.bossSpot, myTiles.wreckSpot, myTiles.clue63, myTiles.clue31, myTiles.clue82], TileScale.Sixteen);
-            case "level5":return tiles.createTilemap(hex`40000e000e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0000000000000f000000000000000000000000000f000000000000000000000000000f0000000e0000001e001818001a00002100000f0000000e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000e00000000000000000000000000000000000000000000001c00000000000000000000000000000000000000000e0000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e000000000000001c000000000000000000000e00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e0000000000000000000000000000000000000e00000000000000000000000000001a0000001f001100001a000000000000000000001a0000001f00000000001600000000000000000000000000000000000015000000000000000000000000000d0d0d000000001100141414000000141414140d1111110d0d0d0d00000000160000000000000000000000000000000000001500000000000000000000000000000000000000001100000000000000000000000e0000000e0e0e0e000000001600000000000000000000000000000000000015000000000000000019000000000000000000000011000000001b0000000000000e0000000e0e0e0e00220000160020000000000000000000002400001b23001500001a001d000d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d101010100e1010100e0e0e0e0d0d0d0d0d0d0d0d10101010101010100d0d0d0d0d0d0d0d0d0d0d0d0d0d0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e`, img`
-2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . . . . . . 2 . . . . . . . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . 2 2 2 . . . . 2 . . . . . . . . . . . 2 2 2 2 2 2 2 2 . . . . 2 . . . . . . . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . . 2 . . . . . . . . . . . 2 . . . 2 2 2 2 . . . . 2 . . . . . . . . . . . . . . . . . . 2 . . . . . .
-. . . . . . . . . . . . . . 2 . . . . . . . . . . . 2 . . . 2 2 2 2 . . . . 2 . . . . . . . . . . . . . . . . . . 2 . . . . . .
-2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 . . . . 2 . . . 2 2 2 2 2 2 2 2 2 2 2 2 . . . . . . . . 2 2 2 2 2 2 2 2 2 2 2 2 2 2
-2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
-`, [myTiles.transparency16, myTiles.moonTop, myTiles.moonRock, myTiles.moonPlant, myTiles.caveTop, myTiles.caveRock, myTiles.caveCrystals, myTiles.stationTop, myTiles.stationWall, myTiles.stationLamp, myTiles.abyssTop, myTiles.abyssRock, myTiles.abyssKelp, myTiles.hiveTop, myTiles.hiveWall, myTiles.hiveEye, myTiles.hazard, myTiles.violetOn, myTiles.violetOff, myTiles.tealOn, myTiles.tealOff, myTiles.lockDoor, myTiles.codeDoor, myTiles.nodeSocket, myTiles.hazardTop, myTiles.startSpot, myTiles.shardSpot, myTiles.walkerSpot, myTiles.droneSpot, myTiles.portalSpot, myTiles.keySpot, myTiles.switchSpot, myTiles.padSpot, myTiles.padTopSpot, myTiles.termSpot, myTiles.logSpot, myTiles.beaconSpot, myTiles.bossSpot, myTiles.wreckSpot, myTiles.clue63, myTiles.clue31, myTiles.clue82], TileScale.Sixteen);
-            case "level6":return tiles.createTilemap(hex`14000e000e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0000002100000000000000000000210000000e0e0000000000000000000000000000000000000e0e0000000000000000002500000000000000000e0e0000000000000000000000000000000000000e0e00000000000000000d0d0d000000000000000e0e0000000000000000000000170000000000000e0e0017000000000000000000000000000017000e0e0d0d0d0000000000000000000000000d0d0d0e0e0000000000000000000000000000000000000e0e0000000011110000000000001414000000000e0e0019000000001f00002000000000000000000e0e0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e`, img`
+`, [myTiles.transparency16, myTiles.caveTop, myTiles.caveRock, myTiles.caveCrystals, myTiles.hazard, myTiles.violetOn, myTiles.tealOff, myTiles.star1, myTiles.star2, myTiles.star3, myTiles.startSpot, myTiles.shardSpot, myTiles.walkerSpot, myTiles.droneSpot, myTiles.portalSpot, myTiles.switchSpot, myTiles.logSpot, myTiles.beaconSpot], TileScale.Sixteen);
+            case "level3":return tiles.createTilemap(hex`14000e00020202020202020202020202020202020202020202000000000000000000000700000000000600020200060000000000000000000000000000000002020000000000000000000b0000000000000000020200000000000007000000000000000000000002020000000000000000010101000000000000000202000000000000000000000005000000000000020206050000000000000000000000000000050002020101010007000000000000000000000101010202000000000000070600000000000000060000020200000000030300000000000004040000000002020008000000000900000a00000000000000000202010101010101010101010101010101010101020202020202020202020202020202020202020202`, img`
 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
 2 . . . . . . . . . . . . . . . . . . 2
 2 . . . . . . . . . . . . . . . . . . 2
@@ -192,8 +118,8 @@ namespace myTiles {
 2 . . . . . . . . . . . . . . . . . . 2
 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
-`, [myTiles.transparency16, myTiles.moonTop, myTiles.moonRock, myTiles.moonPlant, myTiles.caveTop, myTiles.caveRock, myTiles.caveCrystals, myTiles.stationTop, myTiles.stationWall, myTiles.stationLamp, myTiles.abyssTop, myTiles.abyssRock, myTiles.abyssKelp, myTiles.hiveTop, myTiles.hiveWall, myTiles.hiveEye, myTiles.hazard, myTiles.violetOn, myTiles.violetOff, myTiles.tealOn, myTiles.tealOff, myTiles.lockDoor, myTiles.codeDoor, myTiles.nodeSocket, myTiles.hazardTop, myTiles.startSpot, myTiles.shardSpot, myTiles.walkerSpot, myTiles.droneSpot, myTiles.portalSpot, myTiles.keySpot, myTiles.switchSpot, myTiles.padSpot, myTiles.padTopSpot, myTiles.termSpot, myTiles.logSpot, myTiles.beaconSpot, myTiles.bossSpot, myTiles.wreckSpot, myTiles.clue63, myTiles.clue31, myTiles.clue82], TileScale.Sixteen);
-            case "menu":return tiles.createTilemap(hex`0a0008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000`, img`
+`, [myTiles.transparency16, myTiles.hiveTop, myTiles.hiveWall, myTiles.violetOn, myTiles.tealOff, myTiles.nodeSocket, myTiles.star2, myTiles.star3, myTiles.startSpot, myTiles.switchSpot, myTiles.logSpot, myTiles.bossSpot], TileScale.Sixteen);
+            case "menu":return tiles.createTilemap(hex`0a0008000000000300000000000000000000000000020000000000000000000100000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000`, img`
 . . . . . . . . . .
 . . . . . . . . . .
 . . . . . . . . . .
@@ -202,7 +128,7 @@ namespace myTiles {
 . . . . . . . . . .
 . . . . . . . . . .
 . . . . . . . . . .
-`, [myTiles.transparency16, myTiles.moonTop, myTiles.moonRock, myTiles.moonPlant, myTiles.caveTop, myTiles.caveRock, myTiles.caveCrystals, myTiles.stationTop, myTiles.stationWall, myTiles.stationLamp, myTiles.abyssTop, myTiles.abyssRock, myTiles.abyssKelp, myTiles.hiveTop, myTiles.hiveWall, myTiles.hiveEye, myTiles.hazard, myTiles.violetOn, myTiles.violetOff, myTiles.tealOn, myTiles.tealOff, myTiles.lockDoor, myTiles.codeDoor, myTiles.nodeSocket, myTiles.hazardTop, myTiles.startSpot, myTiles.shardSpot, myTiles.walkerSpot, myTiles.droneSpot, myTiles.portalSpot, myTiles.keySpot, myTiles.switchSpot, myTiles.padSpot, myTiles.padTopSpot, myTiles.termSpot, myTiles.logSpot, myTiles.beaconSpot, myTiles.bossSpot, myTiles.wreckSpot, myTiles.clue63, myTiles.clue31, myTiles.clue82], TileScale.Sixteen);
+`, [myTiles.transparency16, myTiles.star1, myTiles.star2, myTiles.star3], TileScale.Sixteen);
         }
         return null;
     })
@@ -216,24 +142,18 @@ namespace myTiles {
             case "caveTop":return caveTop;
             case "caveRock":return caveRock;
             case "caveCrystals":return caveCrystals;
-            case "stationTop":return stationTop;
-            case "stationWall":return stationWall;
-            case "stationLamp":return stationLamp;
-            case "abyssTop":return abyssTop;
-            case "abyssRock":return abyssRock;
-            case "abyssKelp":return abyssKelp;
             case "hiveTop":return hiveTop;
             case "hiveWall":return hiveWall;
-            case "hiveEye":return hiveEye;
             case "hazard":return hazard;
             case "violetOn":return violetOn;
             case "violetOff":return violetOff;
             case "tealOn":return tealOn;
             case "tealOff":return tealOff;
             case "lockDoor":return lockDoor;
-            case "codeDoor":return codeDoor;
             case "nodeSocket":return nodeSocket;
-            case "hazardTop":return hazardTop;
+            case "star1":return star1;
+            case "star2":return star2;
+            case "star3":return star3;
             case "startSpot":return startSpot;
             case "shardSpot":return shardSpot;
             case "walkerSpot":return walkerSpot;
@@ -241,16 +161,9 @@ namespace myTiles {
             case "portalSpot":return portalSpot;
             case "keySpot":return keySpot;
             case "switchSpot":return switchSpot;
-            case "padSpot":return padSpot;
-            case "padTopSpot":return padTopSpot;
-            case "termSpot":return termSpot;
             case "logSpot":return logSpot;
             case "beaconSpot":return beaconSpot;
             case "bossSpot":return bossSpot;
-            case "wreckSpot":return wreckSpot;
-            case "clue63":return clue63;
-            case "clue31":return clue31;
-            case "clue82":return clue82;
         }
         return null;
     })
