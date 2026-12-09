@@ -157,6 +157,23 @@ FONT = {
     "7": ["#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."],
     "8": [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
     "9": [".###.", "#...#", "#...#", ".####", "....#", "....#", ".###."],
+    "B": ["####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."],
+    "D": ["####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."],
+    "F": ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
+    "G": [".###.", "#...#", "#....", "#.###", "#...#", "#...#", ".###."],
+    "J": ["..###", "...#.", "...#.", "...#.", "...#.", "#..#.", ".##.."],
+    "K": ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
+    "L": ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
+    "M": ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
+    "N": ["#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#"],
+    "V": ["#...#", "#...#", "#...#", "#...#", "#...#", ".#.#.", "..#.."],
+    "W": ["#...#", "#...#", "#...#", "#.#.#", "#.#.#", "##.##", "#...#"],
+    "X": ["#...#", "#...#", ".#.#.", "..#..", ".#.#.", "#...#", "#...#"],
+    "Y": ["#...#", "#...#", ".#.#.", "..#..", "..#..", "..#..", "..#.."],
+    "Z": ["#####", "....#", "...#.", "..#..", ".#...", "#....", "#####"],
+    "-": [".....", ".....", ".....", ".###.", ".....", ".....", "....."],
+    ":": [".....", "..#..", ".....", ".....", ".....", "..#..", "....."],
+    "/": ["....#", "....#", "...#.", "..#..", ".#...", "#....", "#...."],
     " ": ["....."] * 7,
 }
 SMALL_DIGITS = {
@@ -768,6 +785,71 @@ def bg_title(art, tiles, images):
     return img
 
 
+# ---------------------------------------------------------------- menus
+def label(s, color=WHITE):
+    """One menu line: text on a dark bar. A row of these makes a menu panel."""
+    img = blank(128, 11, SLATE)
+    for x in range(128):
+        img[0][x] = img[10][x] = BLACK
+    for y in range(11):
+        img[y][0] = img[y][127] = BLACK
+    text(img, s, 2, 1, lambda gy: color, outline=False)
+    return img
+
+
+def menu_cursor():
+    img = blank(7, 7)
+    for y in range(7):
+        for x in range(4 - abs(3 - y)):
+            put(img, x + 1, y, GOLD)
+    return img
+
+
+def digit_tile(d):
+    img = blank(14, 18, DEEP)
+    for x in range(14):
+        img[0][x] = img[17][x] = ICE
+    for y in range(18):
+        img[y][0] = img[y][13] = ICE
+    glyph(img, str(d), 2, 2, GOLD, scale=2)
+    return img
+
+
+def dial_select():
+    img = blank(18, 30)
+    for i in range(4):
+        for x in range(9 - i * 2 - 1, 9 + i * 2 + 1):
+            put(img, x, i, PINK)
+            put(img, x, 29 - i, PINK)
+    return img
+
+
+def dial_frame():
+    img = blank(96, 60, BLACK)
+    for x in range(96):
+        img[0][x] = img[59][x] = ICE
+    for y in range(60):
+        img[y][0] = img[y][95] = ICE
+    text(img, "ENTER CODE", 4, 1, lambda gy: GOLD, outline=False)
+    text(img, "A: OK   B: BACK", 50, 1, lambda gy: STEEL, outline=False)
+    return img
+
+
+def bg_menu():
+    img = bg_moon("bgMenu", planet=(132, 96, 10))
+    text(img, "PIPER QUEST", 13, 2, lambda gy: GOLD if gy < 4 else AMBER)
+    text(img, "ECHOES", 32, 1, lambda gy: CRIMSON if gy % 2 else PINK)
+    return img
+
+
+MENU_LABELS = {
+    "optStory": "STORY", "optBattle": "BATTLE ROYALE",
+    "optResume": "RESUME", "optRestart": "RESTART", "optQuit": "MAIN MENU",
+    "optWorld1": "1  THE GREEN MOON", "optWorld2": "2  CRYSTAL CAVES", "optWorld3": "3  DRIFT STATION",
+    "optWorld4": "4  THE UNDERTOW", "optWorld5": "5  THE MOTHERSHIP", "optWorld6": "6  THE HUSH",
+}
+
+
 # ---------------------------------------------------------------- encoders
 def f4_base64(img):
     """MakeCode's image format: header, then columns of 4-bit pixels."""
@@ -896,7 +978,7 @@ def main():
     for name, spr in marker_art.items():
         tiles[name] = marker(spr)
 
-    level_files = sorted((TOOLS / "levels").glob("level*.txt"))
+    level_files = sorted((TOOLS / "levels").glob("*.txt"))
     levels = [(p.stem, *parse_level(p)) for p in level_files]
     for _, _, _, keys in levels:
         for tname in keys.values():
@@ -909,6 +991,15 @@ def main():
     images["bgAbyss"] = bg_abyss()
     images["bgHive"] = bg_hive()
     images["bgTitle"] = bg_title(art, tiles, images)
+    images["bgMenu"] = bg_menu()
+    for name, words in MENU_LABELS.items():
+        images[name] = label(words)
+    images["optLocked"] = label("- LOCKED -", STEEL)
+    images["menuCursor"] = menu_cursor()
+    for d in range(10):
+        images[f"digit{d}"] = digit_tile(d)
+    images["dialSelect"] = dial_select()
+    images["dialFrame"] = dial_frame()
 
     # ---- palette into pxt.json
     pxt_path = ROOT / "pxt.json"
@@ -1006,6 +1097,19 @@ def main():
     big = [images[n] for n in ("wreck", "hush1", "hush2", "hushShield1", "hushShield2")]
     png(PREVIEW / "big.png", sheet(big, 5, 48), 4)
     png(PREVIEW / "tiles.png", sheet(list(tiles.values()), 10, 16), 5)
+    menu = blank(160, 120)
+    paste(menu, images["bgMenu"], 0, 0)
+    for i, n in enumerate(["optWorld1", "optWorld2", "optWorld3", "optLocked", "optLocked", "optLocked"]):
+        paste(menu, images[n], 16, 42 + i * 12)
+    paste(menu, images["menuCursor"], 19, 44)
+    png(PREVIEW / "menu.png", menu, 2)
+    dial = blank(160, 120)
+    paste(dial, images["bgStation"], 0, 0)
+    paste(dial, images["dialFrame"], 32, 30)
+    for i, d in enumerate((3, 8, 6)):
+        paste(dial, images[f"digit{d}"], 49 + 24 * i, 53)
+    paste(dial, images["dialSelect"], 71, 47)
+    png(PREVIEW / "dial.png", dial, 2)
     for n in ("bgTitle", "bgMoon", "bgCave", "bgStation", "bgAbyss", "bgHive"):
         png(PREVIEW / f"{n}.png", images[n], 2)
     print(f"built {len(images)} images, {len(tiles)} tiles, {len(levels)} levels")

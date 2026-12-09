@@ -87,6 +87,18 @@ namespace myTiles {
 
     helpers._registerFactory("tilemap", function(name: string) {
         switch(helpers.stringTrim(name)) {
+            case "arena":return tiles.createTilemap(hex`1e000a000e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e000000000000000000000000000000000000000000000000000000000e0e00001c00000000000000000000250000000000000000001c000000000e0e0000000000001b000000000000000000000000001b000000000000000e0e00000000000d0d0d0d000000000000000000000d0d0d0d00000000000e0e000000000000000000000000000000000000000000000000000000000e0e00000000000000000000000d0d0d0d0d0d00000000000000000000000e0e00001b000000000019000000000000000000000000000000001b00000e0e0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e`, img`
+2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+2 . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+2 . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+2 . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+2 . . . . . 2 2 2 2 . . . . . . . . . . 2 2 2 2 . . . . . 2
+2 . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+2 . . . . . . . . . . . 2 2 2 2 2 2 . . . . . . . . . . . 2
+2 . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+`, [myTiles.transparency16, myTiles.moonTop, myTiles.moonRock, myTiles.moonPlant, myTiles.caveTop, myTiles.caveRock, myTiles.caveCrystals, myTiles.stationTop, myTiles.stationWall, myTiles.stationLamp, myTiles.abyssTop, myTiles.abyssRock, myTiles.abyssKelp, myTiles.hiveTop, myTiles.hiveWall, myTiles.hiveEye, myTiles.hazard, myTiles.violetOn, myTiles.violetOff, myTiles.tealOn, myTiles.tealOff, myTiles.lockDoor, myTiles.codeDoor, myTiles.nodeSocket, myTiles.hazardTop, myTiles.startSpot, myTiles.shardSpot, myTiles.walkerSpot, myTiles.droneSpot, myTiles.portalSpot, myTiles.keySpot, myTiles.switchSpot, myTiles.padSpot, myTiles.padTopSpot, myTiles.termSpot, myTiles.logSpot, myTiles.beaconSpot, myTiles.bossSpot, myTiles.wreckSpot, myTiles.clue63, myTiles.clue31, myTiles.clue82], TileScale.Sixteen);
             case "level1":return tiles.createTilemap(hex`38000c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001e0000000000000000150000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000101010000000000000015000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001500000000000000000000000000000000000000000000000000000000000000000000001a000000000000000000001b00001a000003000015000023000000000000000000000000000000000000000000000000000000000000000101010100000001010101010101010101010101010101010101010000000000000000000000000000000000000000000000000000000000000000000000010202020202020202020202020202020202020202000000000000000000000000002600001900000300001b001a000000000000000003240202020202020202020202020202020202020202021a000000001a00001d0001010101010101010101010101010110100101010101010101020202020202020202020202020202020202020202010110100101010101010202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202020202`, img`
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
@@ -180,6 +192,16 @@ namespace myTiles {
 2 . . . . . . . . . . . . . . . . . . 2
 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+`, [myTiles.transparency16, myTiles.moonTop, myTiles.moonRock, myTiles.moonPlant, myTiles.caveTop, myTiles.caveRock, myTiles.caveCrystals, myTiles.stationTop, myTiles.stationWall, myTiles.stationLamp, myTiles.abyssTop, myTiles.abyssRock, myTiles.abyssKelp, myTiles.hiveTop, myTiles.hiveWall, myTiles.hiveEye, myTiles.hazard, myTiles.violetOn, myTiles.violetOff, myTiles.tealOn, myTiles.tealOff, myTiles.lockDoor, myTiles.codeDoor, myTiles.nodeSocket, myTiles.hazardTop, myTiles.startSpot, myTiles.shardSpot, myTiles.walkerSpot, myTiles.droneSpot, myTiles.portalSpot, myTiles.keySpot, myTiles.switchSpot, myTiles.padSpot, myTiles.padTopSpot, myTiles.termSpot, myTiles.logSpot, myTiles.beaconSpot, myTiles.bossSpot, myTiles.wreckSpot, myTiles.clue63, myTiles.clue31, myTiles.clue82], TileScale.Sixteen);
+            case "menu":return tiles.createTilemap(hex`0a0008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000`, img`
+. . . . . . . . . .
+. . . . . . . . . .
+. . . . . . . . . .
+. . . . . . . . . .
+. . . . . . . . . .
+. . . . . . . . . .
+. . . . . . . . . .
+. . . . . . . . . .
 `, [myTiles.transparency16, myTiles.moonTop, myTiles.moonRock, myTiles.moonPlant, myTiles.caveTop, myTiles.caveRock, myTiles.caveCrystals, myTiles.stationTop, myTiles.stationWall, myTiles.stationLamp, myTiles.abyssTop, myTiles.abyssRock, myTiles.abyssKelp, myTiles.hiveTop, myTiles.hiveWall, myTiles.hiveEye, myTiles.hazard, myTiles.violetOn, myTiles.violetOff, myTiles.tealOn, myTiles.tealOff, myTiles.lockDoor, myTiles.codeDoor, myTiles.nodeSocket, myTiles.hazardTop, myTiles.startSpot, myTiles.shardSpot, myTiles.walkerSpot, myTiles.droneSpot, myTiles.portalSpot, myTiles.keySpot, myTiles.switchSpot, myTiles.padSpot, myTiles.padTopSpot, myTiles.termSpot, myTiles.logSpot, myTiles.beaconSpot, myTiles.bossSpot, myTiles.wreckSpot, myTiles.clue63, myTiles.clue31, myTiles.clue82], TileScale.Sixteen);
         }
         return null;

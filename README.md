@@ -8,7 +8,18 @@ Something else is out there. **The Hush** is a vast machine that judges everythi
 takes ships apart and keeps their crews. Its drones, the **Echoes**, carry its voice. It wants
 the *Lumen* gone, and it would very much like Piper to join it.
 
-**Controls:** left/right to run · **A** to jump · **B** to fire the laser · **DOWN** to use terminals
+**Controls:** left/right to run · **A** to jump · **B** to fire the laser · **DOWN** to use terminals ·
+**MENU** to pause (resume, restart, or go back to the main menu). Everything works with the
+Retro Arcade's buttons; no keyboard needed.
+
+## Main menu
+
+- **Story**: play the worlds in order, or replay any world you've already reached. Unlocked worlds
+  are remembered even after the console is switched off.
+- **Battle Royale**: endless waves of Echoes in an arena. Each wave tells you how many to destroy, and
+  KIT counts down as you go. Every 5th wave the Hush itself shows up. Each wave is faster and meaner
+  than the last, and clearing one gives back a heart. How far can you get? The game remembers your
+  best score.
 
 ## The worlds
 
@@ -18,6 +29,8 @@ the *Lumen* gone, and it would very much like Piper to join it.
 4. **The Undertow**: gravity pads turn the ceiling into the floor.
 5. **The Mothership**: everything at once. Remember the ship's hull number.
 6. **The Hush**: shoot the nodes to drop its shield, then shoot the Hush.
+
+Code doors open with a dial: LEFT/RIGHT picks a digit, UP/DOWN changes it, A tries the code.
 
 Beacons save your progress. Running out of hearts sends you back to the last beacon.
 Each world also hides a log terminal from a crew that met the Hush first. See if you can find all five.
@@ -41,17 +54,20 @@ The numbers at the top of the code control how the game feels:
 
 | Try this | What happens |
 | --- | --- |
-| Set `START_LEVEL` to `4` | Start straight at the Undertow (great for testing) |
 | Set `JUMP_SPEED` to `300` | Super jumps |
 | Set `GRAVITY` to `150` | Floaty low gravity |
 | Set `RUN_SPEED` to `120` | Piper runs really fast |
 | Set `ECHO_SPEED` to `60` | Faster Echoes (harder) |
 | Set `HEARTS` to `5` | More hearts |
+| Set `BOSS_EVERY` to `2` | Battle Royale: the Hush every 2nd wave |
+| Set `FIRST_WAVE_ECHOES` to `20` | Battle Royale: a huge first wave |
 
 More ideas:
 
 - **Write your own Echo lines.** Find the `ECHO_LINES` list near the top and add your own.
 - **Change KIT's jokes.** Look for `kitSays` and `KIT_QUIPS`.
+- **Change how Battle Royale gets harder.** Look in `startWave`, `spawnEchoes` and `volleyGap`.
+  Each one uses the wave number in a little formula, like `2200 - 150 * wave`.
 - **Change the door code.** The `accessCode` function holds the answers (386 and 472).
   Change the digits painted in `level3` to match.
 - **Draw your own hero.** Open **Assets**, find `heroIdleR`, and redraw it. (The left-facing and
@@ -71,7 +87,10 @@ They were first generated from text files by a small Python script:
   `pxt.json`, and writes `images.g.*` and `tilemap.g.*`. Run `py tools/build_assets.py` (Python 3,
   no packages needed). It also saves preview pictures in `tools/preview/`.
 - `tools/check_blocks.js`: after `pxt build`, run `node tools/check_blocks.js` to confirm every line
-  of `main.ts` still turns into proper Blocks (no grey JavaScript-only blocks).
+  of `main.ts` still turns into proper Blocks. Exactly 3 grey JavaScript-only blocks are expected:
+  `loadProgress` and `saveProgress` use MakeCode's `settings` code, which has no Blocks.
+- The MENU button opens the game's own pause menu, which replaces MakeCode's built-in one
+  (volume and brightness).
 
 Running the script overwrites any art changes made in MakeCode, so after editing in MakeCode, keep
 editing there.
