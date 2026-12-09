@@ -1,0 +1,22 @@
+{
+    "name": "Piper Quest",
+    "version": "1.0.0",
+    "description": "A space platformer: collect star crystals, zap aliens and find the warp portal home!",
+    "dependencies": {
+        "device": "*"
+    },
+    "files": [
+        "main.blocks",
+        "main.ts",
+        "README.md",
+        "images.g.jres",
+        "images.g.ts",
+        "tilemap.g.jres",
+        "tilemap.g.ts"
+    ],
+    "testFiles": [],
+    "supportedTargets": [
+        "arcade"
+    ],
+    "preferredEditor": "blocksprj"
+}
