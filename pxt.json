@@ -18,5 +18,23 @@
     "supportedTargets": [
         "arcade"
     ],
-    "preferredEditor": "blocksprj"
+    "preferredEditor": "blocksprj",
+    "palette": [
+        "#000000",
+        "#EEEAE0",
+        "#D7263D",
+        "#F07DAA",
+        "#E8963F",
+        "#F5D76E",
+        "#1C8C8C",
+        "#78C9A0",
+        "#1D2C5A",
+        "#8ED6F2",
+        "#6B48B2",
+        "#7A7F96",
+        "#2A2C3F",
+        "#BBA98F",
+        "#4A2A3B",
+        "#07080E"
+    ]
 }
