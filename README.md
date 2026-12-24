@@ -14,7 +14,8 @@ takes ships apart and keeps their crews. Its drones, the **Echoes**, carry its v
 the *Lumen* gone, and it would very much like Piper to join it.
 
 **Controls:** left/right to run · hold **A** to fly the jetpack · **B** to fire the laser · **DOWN** to read logs ·
-**MENU** to pause (resume, restart, or go back to the main menu).
+**MENU** to pause (resume, settings, restart, or go back to the main menu).
+The console vibrates when Piper gets hit.
 The jetpack has a fuel gauge at the top of the screen. It drains while you fly and refills when you land. Everything works with the
 Retro Arcade's buttons; no keyboard needed.
 
@@ -26,6 +27,9 @@ Retro Arcade's buttons; no keyboard needed.
   KIT counts down as you go. Every 5th wave the Hush itself shows up. Each wave is faster and meaner
   than the last, and clearing one gives back a heart. How far can you get? The game remembers your
   best score.
+- **Settings** (also in the pause menu): **UP/DOWN** picks a line, **LEFT/RIGHT** changes it, **A** or
+  **B** goes back. **Sound** goes from 0 (off) to 8, **brightness** from 1 to 10, and **vibration**
+  is on or off. All three are remembered after the console is switched off.
 
 ## The worlds
 
@@ -90,10 +94,14 @@ They were first generated from text files by a small Python script:
   `pxt.json`, and writes `images.g.*` and `tilemap.g.*`. Run `py tools/build_assets.py` (Python 3,
   no packages needed). It also saves preview pictures in `tools/preview/`.
 - `tools/check_blocks.js`: after `pxt build`, run `node tools/check_blocks.js` to confirm every line
-  of `main.ts` still turns into proper Blocks. Exactly 3 grey JavaScript-only blocks are expected:
-  `loadProgress` and `saveProgress` use MakeCode's `settings` code, which has no Blocks.
-- The MENU button opens the game's own pause menu, which replaces MakeCode's built-in one
-  (volume and brightness).
+  of `main.ts` still turns into proper Blocks. 16 grey JavaScript-only blocks are expected, all in
+  `loadProgress`, `saveProgress`, `settingsMenu` and the vibration functions: MakeCode's `settings`
+  code, screen brightness and the motor's pin have no Blocks.
+- The MENU button opens the game's own pause menu, which replaces MakeCode's built-in one, so
+  volume and brightness live in SETTINGS instead. They are saved under the same names MakeCode's
+  menu uses (`#volume`, `#brightness`), so MakeCode loads them again at start-up by itself.
+- Vibration switches the motor's pin directly (`buzz`). MakeCode's "controller" extension has a
+  vibrate block, but it adds about 3 KB, which the console doesn't have.
 
 ### Fitting on the Retro Arcade
 
@@ -105,7 +113,7 @@ The console has room for about 280 KB of program, and MakeCode's own game engine
 node tools/check_size.js
 ```
 
-It builds for the console's chip and prints how much room is left (about 5 KB right now), plus the
+It builds for the console's chip and prints how much room is left (about 2 KB right now), plus the
 biggest pieces of the game. Things that cost the most: full-screen pictures (about 10 KB each),
 stored pictures in general (a 16x16 sprite is about 140 bytes), map size, and long dialogue.
 To save room, this edition uses plain background colours with scattered star tiles, flips and

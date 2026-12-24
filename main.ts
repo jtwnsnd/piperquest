@@ -1,7 +1,7 @@
 // =========================================================
 //  PIPER QUEST: ECHOES
 //  Left/Right: move   hold A: jetpack   B: laser   DOWN: read logs
-//  MENU: pause menu
+//  MENU: pause menu (sound, brightness and vibration are in SETTINGS)
 //
 //  The survey ship Lumen is wrecked. Its core is scattered across
 //  two worlds, and the Hush wants what's left of it.
@@ -49,6 +49,9 @@ let MAX_HEARTS = 5
 let mode = "story"
 let level = 1
 let unlockedLevel = 1
+let vibrationOn = true
+let motor: DigitalInOutPin = null
+let buzzUntil = 0
 let playing = false
 let levelDone = false
 let shardsLeft = 0
@@ -114,6 +117,44 @@ function loadProgress () {
 
 function saveProgress () {
     settings.writeNumber("unlocked", unlockedLevel)
+}
+
+// =========================================================
+//  VIBRATION
+//  The Retro Arcade has a vibration motor. The "controller"
+//  extension has a vibrate block, but it is too big to fit,
+//  so this switches the motor's pin on and the 150 ms timer
+//  switches it off. These are grey JavaScript blocks too.
+// =========================================================
+// Vibration is on unless Piper turned it off in SETTINGS
+function loadVibration () {
+    motor = pins.pinByCfg(DAL.CFG_PIN_VIBRATION)
+    if (settings.exists("vibrate")) {
+        vibrationOn = settings.readNumber("vibrate") == 1
+    }
+}
+
+// Shake the console for about ms milliseconds
+function buzz (ms: number) {
+    if (motor) {
+        motor.digitalWrite(true)
+        buzzUntil = game.runtime() + ms
+    }
+}
+
+// Called by the 150 ms timer: switch off once time is up
+function stopBuzz () {
+    if (buzzUntil > 0 && game.runtime() >= buzzUntil) {
+        motorOff()
+    }
+}
+
+// The game over screen stops the timer, so switch off first
+function motorOff () {
+    if (motor) {
+        motor.digitalWrite(false)
+    }
+    buzzUntil = 0
 }
 
 // =========================================================
@@ -183,8 +224,10 @@ function mainMenu () {
     subtitle.setFlag(SpriteFlag.Invisible, false)
     let picking = true
     while (picking) {
-        let choice = chooseOption(["STORY", "BATTLE ROYALE"], 66)
-        if (choice == 0) {
+        let choice = chooseOption(["STORY", "BATTLE ROYALE", "SETTINGS"], 62)
+        if (choice == 2) {
+            settingsMenu(62)
+        } else if (choice == 0) {
             let world = chooseWorld()
             if (world > 0) {
                 picking = false
@@ -222,6 +265,83 @@ function chooseWorld (): number {
     return world
 }
 
+// SOUND, BRIGHTNESS and VIBRATION. UP/DOWN picks a line,
+// LEFT/RIGHT changes it, A or B goes back. Choices are saved,
+// and MakeCode loads sound and brightness again at start-up.
+function settingsMenu (top: number) {
+    waitForRelease()
+    let items: Sprite[] = []
+    for (let index4 = 0; index4 <= 2; index4++) {
+        let item2 = sprites.create(image.create(1, 1), SpriteKind.MenuItem)
+        item2.setFlag(SpriteFlag.RelativeToCamera, true)
+        item2.setPosition(80, top + index4 * 14)
+        items.push(item2)
+    }
+    // sound goes 0 (off) to 8, brightness 1 to 10
+    let soundLevel = Math.round(music.volume() / 32)
+    let lightLevel = Math.round(screen.brightness() / 10)
+    let selected = 0
+    let done = false
+    let changed = true
+    while (!(done)) {
+        if (changed) {
+            changed = false
+            let lines = ["SOUND " + soundLevel + "/8", "BRIGHTNESS " + lightLevel + "/10", "VIBRATION OFF"]
+            if (vibrationOn) {
+                lines[2] = "VIBRATION ON"
+            }
+            for (let index5 = 0; index5 <= 2; index5++) {
+                if (index5 == selected) {
+                    items[index5].sayText("< " + lines[index5] + " >")
+                } else {
+                    items[index5].sayText(lines[index5])
+                }
+            }
+        }
+        let step = 0
+        if (controller.left.isPressed()) {
+            step = -1
+        } else if (controller.right.isPressed()) {
+            step = 1
+        }
+        if (controller.up.isPressed() && selected > 0) {
+            selected += -1
+            changed = true
+            waitForRelease()
+        } else if (controller.down.isPressed() && selected < 2) {
+            selected += 1
+            changed = true
+            waitForRelease()
+        } else if (step != 0) {
+            changed = true
+            if (selected == 0) {
+                soundLevel = Math.constrain(soundLevel + step, 0, 8)
+                music.setVolume(soundLevel * 32)
+                settings.writeNumber("#volume", music.volume())
+                music.play(music.melodyPlayable(music.baDing), music.PlaybackMode.InBackground)
+            } else if (selected == 1) {
+                lightLevel = Math.constrain(lightLevel + step, 1, 10)
+                screen.setBrightness(lightLevel * 10)
+                settings.writeNumber("#brightness", lightLevel * 10)
+            } else {
+                vibrationOn = !(vibrationOn)
+                if (vibrationOn) {
+                    settings.writeNumber("vibrate", 1)
+                    buzz(150)
+                } else {
+                    settings.writeNumber("vibrate", 0)
+                }
+            }
+            waitForRelease()
+        } else if (controller.A.isPressed() || controller.B.isPressed()) {
+            done = true
+            waitForRelease()
+        }
+        pause(20)
+    }
+    sprites.destroyAllSpritesOfKind(SpriteKind.MenuItem)
+}
+
 // The MENU button pauses the game
 controller.menu.onEvent(ControllerButtonEvent.Pressed, function () {
     if (playing) {
@@ -231,15 +351,19 @@ controller.menu.onEvent(ControllerButtonEvent.Pressed, function () {
 
 function pauseMenu () {
     freezePlay()
-    let choice = chooseOption(["RESUME", "RESTART", "MAIN MENU"], 52)
-    if (choice == 1) {
+    let choice = chooseOption(["RESUME", "SETTINGS", "RESTART", "MAIN MENU"], 46)
+    while (choice == 1) {
+        settingsMenu(46)
+        choice = chooseOption(["RESUME", "SETTINGS", "RESTART", "MAIN MENU"], 46)
+    }
+    if (choice == 2) {
         info.setLife(HEARTS)
         if (mode == "battle") {
             startBattle()
         } else {
             startLevel()
         }
-    } else if (choice == 2) {
+    } else if (choice == 3) {
         mainMenu()
     } else {
         resumePlay()
@@ -385,6 +509,7 @@ function offerAssimilation (offer: string, refusal: string) {
     pause(500)
     if (game.ask("JOIN THE HUSH?", "A = join   B = refuse")) {
         hushSays("Welcome. You are... sufficient. The Lumen goes dark.")
+        motorOff()
         game.setGameOverMessage(false, "ASSIMILATED.")
         game.gameOver(false)
     } else {
@@ -644,6 +769,9 @@ function hurtHero () {
         safeUntil = game.runtime() + 1500
         info.changeLifeBy(-1)
         scene.cameraShake(4, 300)
+        if (vibrationOn) {
+            buzz(250)
+        }
         music.play(music.melodyPlayable(music.powerDown), music.PlaybackMode.InBackground)
         if (mode == "story" && level == 3 && bossPhase == 2 && info.life() == 1 && !(lastOfferMade)) {
             lastOfferMade = true
@@ -656,6 +784,7 @@ function hurtHero () {
 // In Battle Royale, it's game over.
 info.onLifeZero(function () {
     if (mode == "battle") {
+        motorOff()
         game.setGameOverMessage(false, "REACHED WAVE " + wave)
         game.gameOver(false)
     } else {
@@ -1060,6 +1189,7 @@ function defeatBoss () {
     piperSays("Then I was the 0.3.")
     kitSays("...I'm putting that on a mug.")
     game.splash("LOGS RECOVERED", "" + logsFound + " of 3")
+    motorOff()
     game.setGameOverMessage(true, "THE LUMEN FLIES HOME.")
     game.gameOver(true)
 }
@@ -1177,6 +1307,7 @@ function waveCleared () {
 // =========================================================
 game.onUpdateInterval(150, function () {
     animateSprites()
+    stopBuzz()
 })
 
 function animateSprites () {
@@ -1276,6 +1407,7 @@ subtitle.setFlag(SpriteFlag.Ghost, true)
 subtitle.setPosition(80, 38)
 hideCrew()
 loadProgress()
+loadVibration()
 tiles.setCurrentTilemap(tilemap`menu`)
 scene.setBackgroundColor(15)
 let pressA = sprites.create(image.create(1, 1), SpriteKind.MenuItem)
