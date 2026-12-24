@@ -29,7 +29,8 @@ Retro Arcade's buttons; no keyboard needed.
   best score.
 - **Settings** (also in the pause menu): **UP/DOWN** picks a line, **LEFT/RIGHT** changes it, **A** or
   **B** goes back. **Sound** goes from 0 (off) to 8, **brightness** from 1 to 10, and **vibration**
-  is on or off. All three are remembered after the console is switched off.
+  is on or off. All three are remembered after the console is switched off. **Reset progress**
+  (press **A**, then pick YES) locks the worlds again and forgets the Battle Royale best score.
 
 ## The worlds
 
@@ -94,8 +95,8 @@ They were first generated from text files by a small Python script:
   `pxt.json`, and writes `images.g.*` and `tilemap.g.*`. Run `py tools/build_assets.py` (Python 3,
   no packages needed). It also saves preview pictures in `tools/preview/`.
 - `tools/check_blocks.js`: after `pxt build`, run `node tools/check_blocks.js` to confirm every line
-  of `main.ts` still turns into proper Blocks. 16 grey JavaScript-only blocks are expected, all in
-  `loadProgress`, `saveProgress`, `settingsMenu` and the vibration functions: MakeCode's `settings`
+  of `main.ts` still turns into proper Blocks. 17 grey JavaScript-only blocks are expected, all in
+  `loadProgress`, `saveProgress`, `resetProgress`, `settingsMenu` and the vibration functions: MakeCode's `settings`
   code, screen brightness and the motor's pin have no Blocks.
 - The MENU button opens the game's own pause menu, which replaces MakeCode's built-in one, so
   volume and brightness live in SETTINGS instead. They are saved under the same names MakeCode's

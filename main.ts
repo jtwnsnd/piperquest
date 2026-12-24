@@ -119,6 +119,13 @@ function saveProgress () {
     settings.writeNumber("unlocked", unlockedLevel)
 }
 
+// Lock the worlds again and forget the Battle Royale best score
+function resetProgress () {
+    unlockedLevel = 1
+    saveProgress()
+    settings.remove("high-score")
+}
+
 // =========================================================
 //  VIBRATION
 //  The Retro Arcade has a vibration motor. The "controller"
@@ -265,13 +272,14 @@ function chooseWorld (): number {
     return world
 }
 
-// SOUND, BRIGHTNESS and VIBRATION. UP/DOWN picks a line,
-// LEFT/RIGHT changes it, A or B goes back. Choices are saved,
-// and MakeCode loads sound and brightness again at start-up.
+// SOUND, BRIGHTNESS, VIBRATION and RESET PROGRESS. UP/DOWN picks
+// a line, LEFT/RIGHT changes it, A or B goes back (A on RESET
+// PROGRESS asks first). Choices are saved, and MakeCode loads
+// sound and brightness again at start-up.
 function settingsMenu (top: number) {
     waitForRelease()
     let items: Sprite[] = []
-    for (let index4 = 0; index4 <= 2; index4++) {
+    for (let index4 = 0; index4 <= 3; index4++) {
         let item2 = sprites.create(image.create(1, 1), SpriteKind.MenuItem)
         item2.setFlag(SpriteFlag.RelativeToCamera, true)
         item2.setPosition(80, top + index4 * 14)
@@ -286,11 +294,11 @@ function settingsMenu (top: number) {
     while (!(done)) {
         if (changed) {
             changed = false
-            let lines = ["SOUND " + soundLevel + "/8", "BRIGHTNESS " + lightLevel + "/10", "VIBRATION OFF"]
+            let lines = ["SOUND " + soundLevel + "/8", "BRIGHTNESS " + lightLevel + "/10", "VIBRATION OFF", "RESET PROGRESS"]
             if (vibrationOn) {
                 lines[2] = "VIBRATION ON"
             }
-            for (let index5 = 0; index5 <= 2; index5++) {
+            for (let index5 = 0; index5 <= 3; index5++) {
                 if (index5 == selected) {
                     items[index5].sayText("< " + lines[index5] + " >")
                 } else {
@@ -308,11 +316,11 @@ function settingsMenu (top: number) {
             selected += -1
             changed = true
             waitForRelease()
-        } else if (controller.down.isPressed() && selected < 2) {
+        } else if (controller.down.isPressed() && selected < 3) {
             selected += 1
             changed = true
             waitForRelease()
-        } else if (step != 0) {
+        } else if (step != 0 && selected < 3) {
             changed = true
             if (selected == 0) {
                 soundLevel = Math.constrain(soundLevel + step, 0, 8)
@@ -333,6 +341,13 @@ function settingsMenu (top: number) {
                 }
             }
             waitForRelease()
+        } else if (controller.A.isPressed() && selected == 3) {
+            done = true
+            sprites.destroyAllSpritesOfKind(SpriteKind.MenuItem)
+            if (chooseOption(["NO, KEEP IT", "YES, RESET"], top) == 1) {
+                resetProgress()
+                music.play(music.melodyPlayable(music.powerDown), music.PlaybackMode.InBackground)
+            }
         } else if (controller.A.isPressed() || controller.B.isPressed()) {
             done = true
             waitForRelease()
